@@ -36,7 +36,7 @@ const cartridge = (ctx) => {
     <div class="cart-frame">
       <div class="wrap cart-head" data-js><p class="note">Loading arcade…</p><button type="button" class="tool" data-cart-close>Close arcade <span aria-hidden="true">×</span></button></div>
       <div class="cart-screen" data-cart-screen hidden></div>
-      <p class="cart-fallback wrap" data-cart-fallback>Explore <a class="lnk" href="/work/vpat-vault/">VPAT Vault</a>, <a class="lnk" href="/work/linefield/">linefield</a> or <a class="lnk" href="/work/terry-time/">Terry Time</a>.</p>
+      <p class="cart-fallback wrap" data-cart-fallback>Explore <a class="lnk" href="/work/vpat-vault/">VPAT Vault</a> or <a class="lnk" href="/work/linefield/">linefield</a>.</p>
     </div>
   </div>
   <script src="/assets/js/cartridge.js" defer></script>
@@ -59,7 +59,6 @@ const footer = (ctx, path) => {
       <nav aria-label="This site"><p class="note">This site</p><ul>${pages.map((p) => h`<li><a class="lnk" href="${esc(p.href)}"${current(p.href, path)}>${esc(p.label)}</a></li>`)}</ul></nav>
     </div>
     <div class="foot-base">
-      <a class="terry-a" href="/work/terry-time/" aria-label="Terry Time, Terry’s shop"${current('/work/terry-time/', path)}><span class="terry" aria-hidden="true"></span></a>
       <p>${esc(site.footerLine)}</p>
       <p class="note">© ${site.since}–<span data-year>${ctx.year}</span> ${esc(site.name)}</p>
       <button type="button" class="tool" data-pencils aria-pressed="false" hidden>Pencils</button>

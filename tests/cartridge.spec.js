@@ -12,7 +12,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('compact project links remain without an empty game shell', async ({ page }) => {
     await page.goto('/');
-    for (const slug of ['vpat-vault', 'linefield', 'terry-time']) {
+    for (const slug of ['vpat-vault', 'linefield']) {
       await expect(page.locator(`[data-cart-fallback] a[href="/work/${slug}/"]`)).toBeVisible();
     }
     await expect(reveal(page)).toBeHidden();

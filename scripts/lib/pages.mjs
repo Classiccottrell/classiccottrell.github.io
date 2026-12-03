@@ -151,24 +151,12 @@ const section = (sec, p, printIt) => h`
 ${p.pullQuote && (sec.paragraphs || []).some((t) => t.includes(p.pullQuote)) ? h`<figure class="pq-fig"><blockquote class="pq"><p>${inline(p.pullQuote)}</p></blockquote><figcaption class="note">From “${inline(sec.heading)}”</figcaption></figure>` : ''}`;
 
 // A piece running live in a band under the plate: a baked linefield export in an
-// iframe, or Terry Time's footer drawn on a canvas by terry-symbols.js.
-const liveBand = (live) => (live.kind === 'terry' ? h`
-  <section class="band live-band tt-band" aria-labelledby="live-h">
-    <canvas class="tt-canvas" data-terry-symbols data-src="/assets/img/terry-face-drawing.png" aria-hidden="true"></canvas>
-    <div class="wrap tt-in">
-      <div class="tt-box">
-        <h2 class="note" id="live-h">Running live</h2>
-        <p class="h2">${inline(live.heading)}</p>
-        <p>${inline(live.text)}</p>
-        <p class="note tt-hint" data-js data-tt-hint data-still="${esc(live.still)}" data-flat="${esc(live.flat)}">${inline(live.hint)}</p>
-      </div>
-      <div class="tt-face" data-tt-face>${img({ ...live.image, cls: 'tt-still' })}</div>
-    </div>
-  </section>` : h`
+// iframe.
+const liveBand = (live) => h`
   <section class="band live-band" aria-labelledby="live-h">
     ${linefield(live.piece, live.title)}
     <div class="wrap live-in"><h2 class="note" id="live-h">Running live</h2><p class="h2">${inline(live.heading)}</p><p>${inline(live.text)}</p></div>
-  </section>`);
+  </section>`;
 
 export function caseStudy(ctx, p) {
   const { work } = ctx;
@@ -197,8 +185,7 @@ export function caseStudy(ctx, p) {
     ${next ? h`<a class="lnk" href="/work/${esc(next.slug)}/">${pad2(next.number)} ${inline(next.title)} <span aria-hidden="true">→</span></a>` : h`<a class="lnk" href="/work/">All work</a>`}
   </div></nav>
 </article>`;
-  const scripts = p.live && p.live.kind === 'terry' ? h`<script src="/assets/js/terry-symbols.js?v=${ctx.assets.terry}" defer></script>` : '';
-  return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main, scripts });
+  return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main });
 }
 
 // ---------------------------------------------------------------- takes
@@ -427,7 +414,7 @@ ${pageHead({ kicker: 'About this site', title: 'About this site', lede: 'How thi
 
 <section class="wrap sec" aria-labelledby="credits-h"><div class="prose">
   <h2 class="h2" id="credits-h">Credits</h2>
-  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The ink band runs Grain Field, Terminator, Dark Nebula, Infall and Longwave from ${link('/work/linefield/', 'linefield')}, which is MIT licensed. Terry drew himself, and he has ${link('/work/terry-time/', 'a shop')}.</p>
+  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The ink band runs Grain Field, Terminator, Dark Nebula, Infall and Longwave from ${link('/work/linefield/', 'linefield')}, which is MIT licensed.</p>
   <p>The source is on ${link('https://github.com/Classiccottrell/classiccottrell.github.io', 'GitHub')}. The previous version of the site is kept on the <code>v1-classic</code> branch.</p>
 </div></section>`;
   return page(ctx, { path: '/about-this-site/', title: 'About this site', description: 'How this site is made, what it’s made of, and a button that checks it.', card: 'about-this-site', main });
@@ -442,7 +429,6 @@ export function notFound(ctx) {
   <h1 class="h1">Terry took this page apart and lost a piece.</h1>
   <p class="lede">The page you wanted isn’t here. These are:</p>
   <ul class="nf-links">${[...ctx.site.nav, { label: 'Work with me', href: '/work-with-me/' }].map((n) => h`<li><a class="lnk" href="${esc(n.href)}">${esc(n.label)}</a></li>`)}</ul>
-  <p class="nf-more">Looking for Terry? He has ${link('/work/terry-time/', 'a shop now')}.</p>
 </div>`;
   // GitHub Pages can't redirect, so its 404 forwards the old writing.html address
   // (Netlify 301s it in netlify.toml before this page is ever served).

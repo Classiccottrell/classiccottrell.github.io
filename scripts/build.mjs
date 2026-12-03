@@ -95,7 +95,7 @@ const css = read('assets/css/site.css').replace(/url\(\/(assets\/[\w./-]+?)(?:\?
 });
 outputs.set('assets/css/site.css', css);
 const js = read('assets/js/site.js');
-ctx.assets = { css: hash(css), js: hash(js), terry: hash(read('assets/js/terry-symbols.js')) };
+ctx.assets = { css: hash(css), js: hash(js) };
 
 const contrast = checkContrast();
 if (contrast.failures.length) fail(`contrast below 4.5:1: ${contrast.failures.map((p) => p.name).join(', ')}`);

@@ -31,7 +31,6 @@ assets/
   js/site.js          the optional layer
   arcade/<release>/  versioned runtime-only office arcade export, including music and font licence
   js/cartridge.js    home-only click reveal; game owns sound, help, touch controls and expansion
-  js/terry-symbols.js Terry Time's footer, running live on its case study (only that page loads it)
   fonts/              Familjen Grotesk, Newsreader, Red Hat Mono (OFL)
   img/                images the site serves (made by npm run images)
   cards/              share cards, 1200 × 630 (made by npm run cards)
@@ -132,7 +131,7 @@ The separate Substack article remains a draft in the private game repository.
 - **A new case study:** add an entry to `data/work.json`, put its screenshot in
   `source/work/`, add it to `scripts/images.mjs`, then `npm run images && npm run build && npm run cards`.
   A plate much wider than it is tall crops badly into the share card; give the
-  entry a `cardImage` (Terry Time's is in `source/work/`) and the card uses that.
+  entry a `cardImage` (VPAT Vault's is in `source/work/`) and the card uses that.
   With no public `links`, the title block says "Private repository" unless
   `linksNote` says something truer (Creative services: the sites retired). With both,
   the note prints under the links (Terry Home Lab: the guide, and why there's no repo).

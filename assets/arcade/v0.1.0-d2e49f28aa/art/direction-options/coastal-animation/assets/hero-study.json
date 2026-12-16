@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "density": 2,
+  "image": "hero-study.png",
+  "cell": {
+    "w": 128,
+    "h": 128
+  },
+  "anchor": {
+    "x": 64,
+    "y": 128
+  },
+  "facing": "right",
+  "animations": {
+    "punch": {
+      "fps": 60,
+      "frames": [
+        {
+          "name": "hero-study_punch_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "simFrames": 3,
+          "caption": "Coil"
+        },
+        {
+          "name": "hero-study_punch_01.png",
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "simFrames": 3,
+          "caption": "Contact"
+        },
+        {
+          "name": "hero-study_punch_02.png",
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "simFrames": 6,
+          "caption": "Follow through"
+        },
+        {
+          "name": "hero-study_punch_03.png",
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "simFrames": 8,
+          "caption": "Return to guard"
+        }
+      ]
+    },
+    "dodge": {
+      "fps": 60,
+      "frames": [
+        {
+          "name": "hero-study_dodge_00.png",
+          "x": 0,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "simFrames": 3,
+          "caption": "Load the back foot"
+        },
+        {
+          "name": "hero-study_dodge_01.png",
+          "x": 128,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "simFrames": 3,
+          "caption": "Directional smear"
+        },
+        {
+          "name": "hero-study_dodge_02.png",
+          "x": 256,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "simFrames": 4,
+          "caption": "Plant and catch"
+        },
+        {
+          "name": "hero-study_dodge_03.png",
+          "x": 384,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "simFrames": 6,
+          "caption": "Reset"
+        }
+      ]
+    },
+    "land": {
+      "fps": 60,
+      "frames": [
+        {
+          "name": "hero-study_land_00.png",
+          "x": 0,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "simFrames": 4,
+          "caption": "Airborne"
+        },
+        {
+          "name": "hero-study_land_01.png",
+          "x": 128,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "simFrames": 4,
+          "caption": "Compress into the deck"
+        },
+        {
+          "name": "hero-study_land_02.png",
+          "x": 256,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "simFrames": 5,
+          "caption": "Rebound"
+        },
+        {
+          "name": "hero-study_land_03.png",
+          "x": 384,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "simFrames": 9,
+          "caption": "Settle"
+        }
+      ]
+    }
+  }
+}

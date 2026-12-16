@@ -39,6 +39,7 @@
       // Closing during download must not create a hidden game or start sound.
       if (request !== generation) return;
       game = module.mountGame(screen, {
+        coastal: true,
         autoplayIntro: true,
         fit: 'wide',
         music: section.getAttribute('data-music-src'),

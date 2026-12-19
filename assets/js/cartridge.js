@@ -39,6 +39,8 @@
       // Closing during download must not create a hidden game or start sound.
       if (request !== generation) return;
       game = module.mountGame(screen, {
+        coastal: true,
+        depth: window.matchMedia('(pointer: coarse)').matches,
         autoplayIntro: true,
         fit: 'wide',
         music: section.getAttribute('data-music-src'),
@@ -46,7 +48,7 @@
         onExit: collapse,
       });
       game.enableSound?.();
-      var shouldFocus = activate && document.activeElement === close;
+      var shouldFocus = document.activeElement === close;
       loading.hidden = true;
       if (shouldFocus) screen.querySelector('canvas')?.focus({ preventScroll: true });
     }).catch(function (error) {
@@ -62,6 +64,12 @@
     });
   }
   reveal.addEventListener('click', function () { if (panel.hidden) open(true); else collapse(); });
+  // Compact landscape hides Play once the game's own Close button is ready.
+  reveal.addEventListener('blur', function (event) {
+    if (!event.relatedTarget && !reveal.getClientRects().length) {
+      screen.querySelector('[aria-label="Close arcade"]:enabled')?.focus({ preventScroll: true });
+    }
+  });
 
   function eligible(target) {
     return panel.hidden && window.scrollY <= 4 && Date.now() >= guardUntil

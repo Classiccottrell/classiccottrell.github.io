@@ -127,12 +127,12 @@ test('linefield runs in its band and holds still off screen', async ({ page }) =
   await expect.poll(() => page.locator('.stage .band-art.on').evaluate((f) => f.contentDocument.hidden)).toBe(true);
 });
 
-test('selected work: three large pictures, each opening its case study in the same tab', async ({ page }) => {
+test('selected work: configured featured cards open their case studies in the same tab', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   const items = page.locator('.sel-list .item');
   const featured = work.filter((p) => p.featured).slice(0, 3);
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(featured.length);
   for (const [i, p] of featured.entries()) {
     const item = items.nth(i);
     await expect(item.locator('h3')).toHaveText(p.title);

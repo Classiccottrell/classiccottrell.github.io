@@ -63,7 +63,7 @@ test('reveal pushes content down, Enter stays in page, close destroys game and r
   const help = page.getByRole('button', { name: 'Controls', exact: true });
   await help.click();
   await expect(help).toHaveAttribute('aria-expanded', 'true');
-  await help.click();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /^(Mute|Unmute|Start) sound$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Game', exact: true })).toBeVisible();
@@ -99,13 +99,105 @@ test('phone opens in normal layout and scroll remains native', async ({ browser 
   await page.screenshot({ path: testInfo.outputPath('phone-revealed.png'), animations: 'disabled' });
   const controls = await page.locator('.cc-touch-controls').boundingBox();
   const picture = await canvas.boundingBox();
-  expect(controls.y).toBeGreaterThanOrEqual(picture.y + picture.height - 1);
+  const gameplayHeight = await canvas.evaluate(el => el.getBoundingClientRect().height * 180 / el.height);
+  expect(controls.y).toBeGreaterThanOrEqual(picture.y + gameplayHeight - 1);
   await expect(page.locator('[data-cart-screen]')).not.toHaveCSS('position', 'fixed');
   const size = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(size.scroll).toBeLessThanOrEqual(size.width);
   await page.evaluate(() => scrollTo(0, 500));
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await context.close();
+});
+
+test.describe('landscape phone', () => {
+  const landscape = { width: 852, height: 393 };
+  test.use({ viewport: landscape, isMobile: true, hasTouch: true });
+
+  test('focus follows Play to Close when rotating into landscape', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await open(page);
+    await expect(page.locator('[data-cart-screen] canvas')).toBeFocused();
+    await reveal(page).focus();
+    await page.setViewportSize(landscape);
+    await expect(page.getByRole('button', { name: 'Close arcade' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(reveal(page)).toBeFocused();
+  });
+
+  test('tabbing back to Play during loading keeps focus on Close after mount', async ({ page }) => {
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/arcade/*/game.js*', async route => { await wait; await route.continue(); });
+    await page.goto('/');
+    await reveal(page).press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    await expect(reveal(page)).toBeFocused();
+    release();
+    await expect(page.locator('[data-cart-screen]').getByRole('button', { name: 'Close arcade' })).toBeFocused();
+  });
+
+  test('tabbing to the loading Close after a pull passes focus to the game', async ({ page }) => {
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/arcade/*/game.js*', async route => { await wait; await route.continue(); });
+    await page.goto('/');
+    await page.locator('.hero').dispatchEvent('wheel', { deltaY: -150 });
+    await reveal(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-cart-close]')).toBeFocused();
+    release();
+    await expect(page.locator('[data-cart-screen] canvas')).toBeFocused();
+  });
+
+  test('rotating during play keeps every control on screen and Close restores Play', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.clock.install();
+    await open(page);
+    await page.waitForLoadState('networkidle');
+    await page.clock.runFor(9500);
+    await expect(reveal(page)).toBeVisible();
+    const screen = page.locator('[data-cart-screen]');
+    await screen.locator('canvas').tap();
+    await screen.getByRole('button', { name: 'Skip opening scene' }).tap();
+    await page.setViewportSize(landscape);
+    await expect(page.locator('[data-cart-reveal]')).toBeHidden();
+    const stage = screen.locator('.cc-game-stage');
+    await expect(stage).toHaveCSS('height', `${landscape.height}px`);
+    // Check the untouched viewport before a click or locator screenshot can scroll it.
+    const button = name => screen.getByRole('button', { name, exact: true });
+    const pad = screen.getByRole('group', { name: 'Directional pad' });
+    const controls = ['Menu and controls help', 'Pause', 'Dodge', 'Attack', 'Close arcade'].map(button);
+    for (const element of [stage, pad, ...controls]) {
+      await expect(element).toBeVisible();
+      await expect(element).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('landscape-play.png'), animations: 'disabled' });
+    await button('Pause').tap();
+    await button('Resume').tap();
+    await button('Menu and controls help').tap();
+    await expect(page.getByRole('dialog', { name: 'Game controls' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await button('Close arcade').tap();
+    await expect(reveal(page)).toBeFocused();
+    await expect(reveal(page)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('loading and failure retain Play and the host close button', async ({ page }) => {
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/arcade/*/game.js*', async route => { await wait; await route.abort(); });
+    await page.goto('/');
+    await reveal(page).tap();
+    const close = page.locator('[data-cart-close]');
+    await expect(close).toBeVisible();
+    await expect(reveal(page)).toBeVisible();
+    release();
+    await expect(page.locator('[data-cart-fallback]')).toBeVisible();
+    await expect(reveal(page)).toBeVisible();
+    await close.tap();
+    await expect(reveal(page)).toBeFocused();
+  });
 });
 
 test('failed import leaves compact project links and a working close button', async ({ page }) => {
@@ -137,9 +229,12 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
   test(`${name}: game utilities and help remain inside the frame, fullscreen closes cleanly`, async ({ browser }) => {
     const context = await browser.newContext({viewport:{width,height:900},hasTouch:touch,isMobile:touch,reducedMotion:motion});
     const page = await context.newPage();
-    const rooms=[];
-    page.on('request',request=>{if(/\/rooms\/.*\.json/.test(request.url()))rooms.push(request.url());});
-    await page.route('**/assets/arcade/**/game.js*',async route=>{
+    const rooms=[],music=[];
+    page.on('request',request=>{
+      if(/\/rooms\/.*\.json/.test(request.url()))rooms.push(request.url());
+      if(/\.mp3(?:\?|$)/.test(request.url()))music.push(request.url());
+    });
+    await page.route('**/assets/arcade/*/game.js*',async route=>{
       const response=await route.fetch();
       await route.fulfill({response,body:(await response.text()).replace('return mountSource(', 'return window.__arcade = mountSource(')});
     });
@@ -165,25 +260,26 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     await expect(frame.locator('.cart-head')).toBeHidden();
     await expect(tools.getByRole('button',{name:'Fullscreen',exact:true}).locator('xpath=following-sibling::button[1]')).toHaveAccessibleName('Close arcade');
     const stage=screen.locator('.cc-game-stage'), screenBox=await screen.boundingBox();
-    expect((await stage.boundingBox()).height).toBe(touch?180:360);
+    if(touch) expect((await stage.boundingBox()).height).toBeGreaterThan(180);
+    else expect((await stage.boundingBox()).height).toBe(360);
     expect((await tools.boundingBox()).y+52).toBe((await stage.boundingBox()).y);
     const dialogue=screen.locator('.cc-dialogue');
     await expect(dialogue).toHaveAttribute('role','status');await expect(dialogue).toBeHidden();
     const panel=screen.locator('.cc-touch-controls');
     if(touch){
       await expect(panel).toBeVisible();
-      expect((await panel.boundingBox()).y).toBeGreaterThanOrEqual((await stage.boundingBox()).y+(await stage.boundingBox()).height);
+      const picture=await canvas.boundingBox();
+      const gameplayHeight=await canvas.evaluate(el=>el.getBoundingClientRect().height*180/el.height);
+      expect((await panel.boundingBox()).y).toBeGreaterThanOrEqual(picture.y+gameplayHeight-1);
     }else await expect(panel).toBeHidden();
     const controls=tools.getByRole('button',{name:'Controls',exact:true});
     await controls.click();await expect(controls).toHaveAttribute('aria-expanded','true');
     const help=screen.getByRole('region',{name:'Controls help'});
     await expect(help).toBeVisible();await expect(help).toContainText('Punch, punch, kick');
-    await expect(help.getByRole('button',{name:'Skip fights'})).toBeVisible();
-    await expect(help).toHaveCSS('position','absolute');
-    expect((await help.boundingBox()).height).toBeLessThanOrEqual(240);
+    await expect(page.getByRole('dialog',{name:'Game controls'})).toBeVisible();
     expect((await screen.boundingBox()).height).toBe(screenBox.height);
     await page.screenshot({path:`/private/tmp/cc-site-arcade-${name}.png`});
-    await controls.click();
+    await page.keyboard.press('Escape');
     await frame.getByRole('button',{name:'Fullscreen',exact:true}).click();
     await expect(page.getByRole('dialog',{name:'Game',exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'Exit fullscreen',exact:true})).toBeVisible();
@@ -191,9 +287,41 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog',{name:'Game',exact:true})).toHaveCount(0);
     expect(rooms).toEqual([]);
+    expect(music).toEqual([]);
     await tools.getByRole('button',{name:'Mute sound',exact:true}).click();
     await canvas.focus();await page.keyboard.press('Enter');await page.clock.runFor(100);
     await expect(canvas).toHaveAttribute('data-stage','overworld');
+    await expect(screen).toHaveAttribute('data-level-phase','play');
+    await expect(canvas).toHaveAttribute('data-opening-story','hero');
+    const openingX=await page.evaluate(()=>window.__arcade.combat.hero.x);
+    await page.keyboard.down('ArrowRight');await page.clock.runFor(300);await page.keyboard.up('ArrowRight');
+    expect(await page.evaluate(()=>window.__arcade.combat.hero.x)).toBe(openingX);
+    await expect(canvas).toHaveAttribute('data-opening-story','hero');
+    if(touch) await panel.getByRole('button',{name:'Skip opening scene'}).tap();
+    else await page.keyboard.press('Space');
+    await page.clock.runFor(100);
+    await expect(canvas).not.toHaveAttribute('data-opening-story',/.+/);
+    expect(await page.evaluate(()=>Boolean(window.__arcade.combat.depth))).toBe(touch);
+    if(touch){
+      const pad=panel.getByRole('group',{name:'Directional pad'});
+      await pad.scrollIntoViewIfNeeded();
+      const box=await pad.boundingBox();
+      const cdp=await context.newCDPSession(page);
+      const move=async fraction=>{
+        const point={x:box.x+box.width/2,y:box.y+box.height*fraction};
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+        await page.clock.runFor(100);
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        return page.evaluate(()=>window.__arcade.combat.hero.z);
+      };
+      const back=await move(.2);
+      expect(back).toBeLessThan(0);
+      expect(await move(.8)).toBeGreaterThan(back);
+      await cdp.detach();
+    }
+    await controls.click();
+    await expect(help.getByRole('button',{name:'Skip fights'})).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.keyboard.down('ArrowRight');await page.clock.runFor(1800);await page.keyboard.up('ArrowRight');
     await page.screenshot({path:`/private/tmp/cc-compact-terry-${name}.png`});
     await page.keyboard.down('ArrowRight');
@@ -212,19 +340,18 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     expect(await page.evaluate(()=>window.__arcade.combat.enemies.some(e=>e.speech?.kind==='enter'))).toBe(true);
     await page.screenshot({path:`/private/tmp/cc-office-opening-${name}.png`});
     const speech='Can you explain why you made the button this way?';
-    await page.evaluate(async text=>{
-      const entry=document.querySelector('[data-cartridge]').dataset.src;
-      const {createEnemy}=await import(new URL('./src/combat/enemy.js',new URL(entry,location.href)));
+    await page.evaluate(text=>{
       const combat=window.__arcade.combat;
-      const actor=createEnemy('options-reviewer',combat.hero.x+35,'speech-fixture');
+      const actor=combat.enemies.find(e=>e.type==='options-reviewer');
+      actor.x=combat.hero.x+35;actor.z=0;actor.ai.t=0;
       actor.feedback=text;
       actor.ai.phase='windup';actor.speech={text,frames:180,kind:'windup'};
       combat.enemies=[actor];
     },speech);
     await page.clock.runFor(100);
     await expect(dialogue).toBeVisible();await expect(dialogue.locator('p')).toHaveText(speech);
-    await expect(dialogue).toHaveAttribute('data-speaker','options reviewer');
-    await expect(dialogue).toHaveAttribute('aria-label',`options reviewer: ${speech}`);
+    await expect(dialogue).toHaveAttribute('data-speaker','OPTIONS');
+    await expect(dialogue).toHaveAttribute('aria-label',`OPTIONS: ${speech}`);
     await expect(stage.locator('.cc-dialogue')).toHaveCSS('position','absolute');
     await expect(dialogue.locator('svg.cc-dialogue-tail')).toBeVisible();
     const bubble=await dialogue.boundingBox(), picture=await canvas.boundingBox();
@@ -233,7 +360,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     expect(bubble.y).toBeGreaterThanOrEqual(picture.y);
     expect(bubble.y+bubble.height).toBeLessThanOrEqual(picture.y+picture.height);
     expect(await dialogue.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-    const head=await page.evaluate(()=>{const e=window.__arcade.combat.enemies.find(e=>e.id==='speech-fixture');return 150+2*(e.y-e.spec.hurt.h);});
+    const head=await page.evaluate(()=>{const e=window.__arcade.combat.enemies[0];return 150+2*(e.y-e.spec.hurt.h);});
     expect(bubble.y+bubble.height).toBeLessThanOrEqual(picture.y+(head+8)*picture.height/180);
     expect((await screen.boundingBox()).height).toBe(screenBox.height);
     await page.screenshot({path:`/private/tmp/cc-actor-speech-${name}.png`});

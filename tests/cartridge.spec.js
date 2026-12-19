@@ -113,6 +113,42 @@ test.describe('landscape phone', () => {
   const landscape = { width: 852, height: 393 };
   test.use({ viewport: landscape, isMobile: true, hasTouch: true });
 
+  test('focus follows Play to Close when rotating into landscape', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await open(page);
+    await expect(page.locator('[data-cart-screen] canvas')).toBeFocused();
+    await reveal(page).focus();
+    await page.setViewportSize(landscape);
+    await expect(page.getByRole('button', { name: 'Close arcade' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(reveal(page)).toBeFocused();
+  });
+
+  test('tabbing back to Play during loading keeps focus on Close after mount', async ({ page }) => {
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/arcade/*/game.js*', async route => { await wait; await route.continue(); });
+    await page.goto('/');
+    await reveal(page).press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    await expect(reveal(page)).toBeFocused();
+    release();
+    await expect(page.locator('[data-cart-screen]').getByRole('button', { name: 'Close arcade' })).toBeFocused();
+  });
+
+  test('tabbing to the loading Close after a pull passes focus to the game', async ({ page }) => {
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/arcade/*/game.js*', async route => { await wait; await route.continue(); });
+    await page.goto('/');
+    await page.locator('.hero').dispatchEvent('wheel', { deltaY: -150 });
+    await reveal(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-cart-close]')).toBeFocused();
+    release();
+    await expect(page.locator('[data-cart-screen] canvas')).toBeFocused();
+  });
+
   test('rotating during play keeps every control on screen and Close restores Play', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 393, height: 852 });
     await page.clock.install();

@@ -85,7 +85,9 @@ on a direct click. Close destroys the game and returns focus to Play.
 The game owns four accessible SVG utility buttons in its top-right header: sound, controls/help,
 fullscreen and Close arcade. Close sits beside fullscreen and returns focus to Play;
 the host close button appears only while loading or after a load failure. On desktop, the game has a 52px header and a 360px stage.
-Portrait phones have extra deck space for touch controls, and landscape phones use the viewport height.
+Portrait phones have extra deck space for touch controls. On landscape phones up to
+600 CSS pixels tall, the stage fills the viewport. The Play strip hides once the
+game's Close button is available and returns when the game closes.
 Speech follows the speaking actor inside the stage. The controls dialog adds no layout height.
 The gold bottom border pulses gently while collapsed. Reduced motion keeps it static and opens immediately;
 without JavaScript or on a load failure, compact project links remain available.
@@ -104,7 +106,9 @@ Matt Cottrell’s authorized music, made with Google Flow. Private development f
 raw art and prompts stay in the game checkout. Versioned directories preserve nested
 module/image/music URLs under the site's immutable asset cache. The vendor command
 rejects a changed export reusing an existing release ID. Commit the manifest, runtime
-folder and regenerated pages together. This preview retains only the selected runtime release.
+folder and regenerated pages together. Retain the previous live release
+(`v0.1.0-36a7927e58`) for cached pages. Remove superseded preview releases
+that never went live.
 
 The arcade how-to is generated at `/how-to/build-a-browser-arcade/` from
 `data/arcade-guide.json` using the existing guide prompt/copy blocks. It is indexed,

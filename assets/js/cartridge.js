@@ -40,6 +40,7 @@
       if (request !== generation) return;
       game = module.mountGame(screen, {
         coastal: true,
+        depth: window.matchMedia('(pointer: coarse)').matches,
         autoplayIntro: true,
         fit: 'wide',
         music: section.getAttribute('data-music-src'),

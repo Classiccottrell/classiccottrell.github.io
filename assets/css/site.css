@@ -718,6 +718,10 @@ a.avail:hover{background:var(--highlight)}
 .cart-fallback .lnk{color:var(--band-fg)}
 .no-js .cart-aperture[hidden]{display:block}
 .cart-screen canvas:focus-visible{outline:2px solid var(--band-proof);outline-offset:-4px}
+/* The landscape stage already fills the viewport. Keep Play until its Close button is ready. */
+@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  .cartridge:has(.cart-screen [aria-label="Close arcade"]:enabled) .cart-seam[aria-expanded=true]{display:none}
+}
 @media(prefers-reduced-motion:no-preference){.cart-seam[aria-expanded=false]::after{animation:cart-border-pulse 6s ease-in-out infinite}@keyframes cart-border-pulse{0%,15%{background-position:-220px 0;opacity:0}25%{opacity:.65}75%{background-position:calc(100% + 220px) 0;opacity:.65}85%,100%{background-position:calc(100% + 220px) 0;opacity:0}}}
 @media(prefers-reduced-motion:no-preference){.cart-aperture:not([hidden]){animation:cart-open .24s ease-out}@keyframes cart-open{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}}
 @media print{.cartridge{display:none!important}}

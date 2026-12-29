@@ -56,20 +56,27 @@ const outputs = new Map(); // repo path -> string | Buffer
 // Vendored files: copied from their sources so they can be updated in one place.
 const axeSrc = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
 if (existsSync(axeSrc)) outputs.set('assets/vendor/axe.min.js', readFileSync(axeSrc));
-// linefield pieces: the baked export, tuned the way the control panel would,
-// plus one line that holds the piece still under reduced motion (site.js also
-// pauses it while it's off screen).
+// The case study uses unmodified exports with native reduced-motion handling.
+// Only the older decorative pieces need a speed override. Freezing speed on
+// an interactive piece would leave its explicit Play button ineffective.
+const scenes = new Set(ctx.work.flatMap(p => p.live?.pieces?.map(s => `${s.slug}.html`) || []));
 const TUNING = { 'grain-field.html': { density: 1.8 } };
 for (const name of readdirSync(path.join(ROOT, 'source/linefield')).filter((f) => f.endsWith('.html'))) {
   const raw = read(`source/linefield/${name}`);
   const marker = '<script>window.__LF_BAKED_VALUES__ = ';
   const i = raw.indexOf(marker);
   if (i < 0) fail(`source/linefield/${name} is not a baked linefield export`);
+  if (scenes.delete(name)) {
+    outputs.set(`assets/linefield/${name}`, raw);
+    continue;
+  }
   const end = raw.indexOf('</script>', i);
   const shim = `\nObject.assign(window.__LF_BAKED_VALUES__, ${JSON.stringify(TUNING[name] || {})});`
     + "\nif(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){window.__LF_BAKED_VALUES__.speed=0;}";
   outputs.set(`assets/linefield/${name}`, raw.slice(0, end) + shim + raw.slice(end));
 }
+
+if (scenes.size) fail(`Missing linefield exports in source/linefield/: ${[...scenes].join(', ')}`);
 
 // Every /assets/ reference in a page carries a ?v= content hash, as
 // netlify.toml promises: /assets/* is served immutable for a year, so an image

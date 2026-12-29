@@ -226,7 +226,7 @@ test('closing during download cannot mount a hidden game', async ({ page }) => {
 });
 
 for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone',390,true,'no-preference']]) {
-  test(`${name}: game utilities and help remain inside the frame, fullscreen closes cleanly`, async ({ browser }) => {
+  test(`${name}: game utilities and help remain inside the frame, fullscreen closes cleanly`, async ({ browser }, testInfo) => {
     const context = await browser.newContext({viewport:{width,height:900},hasTouch:touch,isMobile:touch,reducedMotion:motion});
     const page = await context.newPage();
     const rooms=[],music=[];
@@ -243,7 +243,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     const frame=page.locator('.cart-frame'), screen=page.locator('[data-cart-screen]');
     const canvas=screen.locator('canvas');
     await page.waitForLoadState('networkidle');await page.clock.runFor(6000);
-    await page.screenshot({path:`/private/tmp/cc-2c-credit-${name}.png`});
+    await page.screenshot({ path: testInfo.outputPath(`cc-2c-credit-${name}.png`) });
     await page.clock.runFor(8000);
     await expect(canvas).toHaveAttribute('data-stage','title');
     const tools=screen.getByRole('group',{name:'Game utilities'});
@@ -278,7 +278,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     await expect(help).toBeVisible();await expect(help).toContainText('Punch, punch, kick');
     await expect(page.getByRole('dialog',{name:'Game controls'})).toBeVisible();
     expect((await screen.boundingBox()).height).toBe(screenBox.height);
-    await page.screenshot({path:`/private/tmp/cc-site-arcade-${name}.png`});
+    await page.screenshot({ path: testInfo.outputPath(`cc-site-arcade-${name}.png`) });
     await page.keyboard.press('Escape');
     await frame.getByRole('button',{name:'Fullscreen',exact:true}).click();
     await expect(page.getByRole('dialog',{name:'Game',exact:true})).toBeVisible();
@@ -323,7 +323,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     await expect(help.getByRole('button',{name:'Skip fights'})).toBeVisible();
     await page.keyboard.press('Escape');
     await page.keyboard.down('ArrowRight');await page.clock.runFor(1800);await page.keyboard.up('ArrowRight');
-    await page.screenshot({path:`/private/tmp/cc-compact-terry-${name}.png`});
+    await page.screenshot({ path: testInfo.outputPath(`cc-compact-terry-${name}.png`) });
     await page.keyboard.down('ArrowRight');
     await expect.poll(async()=>{
       await page.clock.runFor(100);
@@ -338,7 +338,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     },{intervals:[10]}).toBe(true);
     await expect(dialogue.locator('p')).toHaveText(/Make the logo bigger\.|It doesn't pop\.|Can we try a few options\?|Just one small change\./);
     expect(await page.evaluate(()=>window.__arcade.combat.enemies.some(e=>e.speech?.kind==='enter'))).toBe(true);
-    await page.screenshot({path:`/private/tmp/cc-office-opening-${name}.png`});
+    await page.screenshot({ path: testInfo.outputPath(`cc-office-opening-${name}.png`) });
     const speech='Can you explain why you made the button this way?';
     await page.evaluate(text=>{
       const combat=window.__arcade.combat;
@@ -363,7 +363,7 @@ for (const [name,width,touch,motion] of [['desktop',1440,false,'reduce'],['phone
     const head=await page.evaluate(()=>{const e=window.__arcade.combat.enemies[0];return 150+2*(e.y-e.spec.hurt.h);});
     expect(bubble.y+bubble.height).toBeLessThanOrEqual(picture.y+(head+8)*picture.height/180);
     expect((await screen.boundingBox()).height).toBe(screenBox.height);
-    await page.screenshot({path:`/private/tmp/cc-actor-speech-${name}.png`});
+    await page.screenshot({ path: testInfo.outputPath(`cc-actor-speech-${name}.png`) });
     await tools.getByRole('button',{name:'Close arcade',exact:true}).click();
     await expect(reveal(page)).toBeFocused();await expect(canvas).toHaveCount(0);
     await reveal(page).click();await expect(canvas).toBeVisible();

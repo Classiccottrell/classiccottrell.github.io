@@ -150,13 +150,34 @@ const section = (sec, p, printIt) => h`
 </section>
 ${p.pullQuote && (sec.paragraphs || []).some((t) => t.includes(p.pullQuote)) ? h`<figure class="pq-fig"><blockquote class="pq"><p>${inline(p.pullQuote)}</p></blockquote><figcaption class="note">From “${inline(sec.heading)}”</figcaption></figure>` : ''}`;
 
-// A piece running live in a band under the plate: a baked linefield export in an
-// iframe.
-const liveBand = (live) => h`
-  <section class="band live-band" aria-labelledby="live-h">
-    ${linefield(live.piece, live.title)}
-    <div class="wrap live-in"><h2 class="note" id="live-h">Running live</h2><p class="h2">${inline(live.heading)}</p><p>${inline(live.text)}</p></div>
+// A live example in the case study. The ordinary editor links work without JS.
+const liveBand = ({ collection, pieces }) => {
+  const editor = (scene) => `https://classiccottrell.github.io/linefield/pieces/${scene.slug}/`;
+  return h`<section class="band live-band" id="scenery" aria-labelledby="live-h">
+    <div class="wrap scene-layout">
+      <div class="scene-intro">
+        <p class="note">Live study · ${esc(collection)}</p>
+        <h2 class="h2" id="live-h">Turn the landscape.</h2>
+        <p class="scene-guide" id="spin-guide">Drag sideways on the drawing or use the Spin slider.</p>
+        <div class="scene-choices" role="group" aria-label="Choose a drawing">${pieces.map((piece, i) => h`
+          <button type="button" aria-pressed="${String(i === 0)}" data-src="/assets/linefield/${esc(piece.slug)}.html" data-editor="${esc(editor(piece))}" data-description="${esc(piece.description)}"><span class="note" aria-hidden="true">${pad2(i + 1)}</span><span>${esc(piece.title)}</span></button>`)}
+        </div>
+        <p class="scene-links">Open a drawing in linefield. ${pieces.map(piece => link(editor(piece), piece.title)).join(' · ')}</p>
+      </div>
+      <div class="scene-stage">
+        <div class="scene-art" role="img" aria-label="${esc(pieces[0].description)}"></div>
+        <div class="scene-controls">
+          <label class="note" for="scene-spin">Spin</label>
+          <input id="scene-spin" type="range" min="-180" max="180" value="0" aria-describedby="spin-guide">
+          <span class="scene-degrees" aria-hidden="true">0°</span>
+          <button type="button" class="tool" data-front>Front</button>
+          <button type="button" class="tool" data-play>Pause</button>
+        </div>
+      </div>
+      <p class="scene-open">${link(editor(pieces[0]), 'Open in editor')}</p>
+    </div>
   </section>`;
+};
 
 export function caseStudy(ctx, p) {
   const { work } = ctx;
@@ -164,6 +185,7 @@ export function caseStudy(ctx, p) {
   const prev = work[i - 1], next = work[i + 1];
   const take = p.take && takeOf(ctx, p.take);
   // Printed, a case study is a spec sheet: title block, plate and what it actually took.
+  const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live })}</div>` : '';
   const took = p.sections.find((s) => /what it actually took/i.test(s.heading || ''));
   const rows = [
     { dt: 'Role', dd: esc(p.role) },
@@ -177,15 +199,18 @@ export function caseStudy(ctx, p) {
   const main = h`
 <article class="cs">
   ${pageHead({ kicker: h`<a href="/work/">Work</a> / ${pad2(p.number)} · ${esc(p.kind)}`, title: inline(p.title), lede: inline(p.standfirst), extra: h`${p.note ? h`<p class="cs-note">${mark(p.status.mark)}${inline(p.note)}</p>` : ''}${tblock(rows, 'cs-tb')}` })}
-  ${p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1' })}</div>` : ''}
-  ${p.live ? liveBand(p.live) : ''}
+  ${p.live ? liveBand(p.live) : screenshot}
+  ${p.live ? screenshot : ''}
   <div class="wrap cs-body">${p.sections.map((s) => section(s, p, !took || s === took))}</div>
   <nav class="wrap pn-wrap" aria-label="More work"><div class="pn-nav">
     ${prev ? h`<a class="lnk" href="/work/${esc(prev.slug)}/"><span aria-hidden="true">←</span> ${pad2(prev.number)} ${inline(prev.title)}</a>` : h`<a class="lnk" href="/work/">All work</a>`}
     ${next ? h`<a class="lnk" href="/work/${esc(next.slug)}/">${pad2(next.number)} ${inline(next.title)} <span aria-hidden="true">→</span></a>` : h`<a class="lnk" href="/work/">All work</a>`}
   </div></nav>
 </article>`;
-  return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main });
+  return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main,
+    head: p.live ? h`<link rel="stylesheet" href="/assets/css/linefield.css">
+<script src="/assets/js/linefield.js" defer></script>` : '',
+  });
 }
 
 // ---------------------------------------------------------------- takes
@@ -337,6 +362,8 @@ ${pageHead({ kicker: 'About', title: esc(site.name), lede: inline(site.headline)
 // ---------------------------------------------------------------- about this site
 export function aboutSite(ctx) {
   const { stats, contrast, site } = ctx;
+  const study = ctx.work.find((p) => p.slug === 'linefield');
+  const titles = new Intl.ListFormat('en-GB');
   const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
   const swatches = [
     ['Bristol', '#FFFFFF', 'The ground. Pure white, so scanned drawings print straight onto it.'],
@@ -399,8 +426,8 @@ ${pageHead({ kicker: 'About this site', title: 'About this site', lede: 'How thi
     <div class="part"><p class="note">Buttons and links</p><p class="ctas">${btn('/work-with-me/', 'Work with me')}<a class="lnk" href="/work/">See the work</a></p></div>
     <div class="part"><p class="note">Availability</p><p>${avail(site)}</p></div>
     <div class="part"><p class="note">Index row</p><ol class="idx">${idxRow(ctx.work[2])}</ol></div>
-    <div class="part"><p class="note">Title block</p>${tblock([{ dt: 'Role', dd: 'Design and build' }, { dt: 'Status', dd: status({ mark: 'live', label: 'Live, v2' }) }, { dt: 'Numbers', dd: '32 pieces · 479 controls' }])}</div>
-    <div class="part"><p class="note">Pull quote</p><blockquote class="pq"><p>So the checks are scripts now instead of opinions.</p></blockquote></div>
+    <div class="part"><p class="note">Title block</p>${tblock([{ dt: 'Role', dd: esc(study.role) }, { dt: 'Status', dd: status(study.status) }, { dt: 'Numbers', dd: esc(study.numbers.join(' · ')) }])}</div>
+    <div class="part"><p class="note">Pull quote</p><blockquote class="pq"><p>${inline(study.pullQuote)}</p></blockquote></div>
     <div class="part"><p class="note">Rule</p><ol class="rules">${rule(ctx.rules[4])}</ol></div>
   </div>
 </section>
@@ -414,7 +441,7 @@ ${pageHead({ kicker: 'About this site', title: 'About this site', lede: 'How thi
 
 <section class="wrap sec" aria-labelledby="credits-h"><div class="prose">
   <h2 class="h2" id="credits-h">Credits</h2>
-  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The ink band runs Grain Field, Terminator, Dark Nebula, Infall and Longwave from ${link('/work/linefield/', 'linefield')}, which is MIT licensed.</p>
+  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The home page runs ${esc(titles.format(STAGE_ART.map(([, title]) => title)))}. The ${link('/work/linefield/', 'linefield case study')} runs ${esc(titles.format(study.live.pieces.map(p => p.title)))}. All are MIT licensed.</p>
   <p>The source is on ${link('https://github.com/Classiccottrell/classiccottrell.github.io', 'GitHub')}. The previous version of the site is kept on the <code>v1-classic</code> branch.</p>
 </div></section>`;
   return page(ctx, { path: '/about-this-site/', title: 'About this site', description: 'How this site is made, what it’s made of, and a button that checks it.', card: 'about-this-site', main });

@@ -34,7 +34,7 @@ assets/
   fonts/              Familjen Grotesk, Newsreader, Red Hat Mono (OFL)
   img/                images the site serves (made by npm run images)
   cards/              share cards, 1200 × 630 (made by npm run cards)
-  linefield/          the baked linefield pieces in the ink band, one per hot take (made by the build)
+  linefield/          HTML exports for the hot takes and the interactive Scenery study
   vendor/axe.min.js   axe-core for Run the checks (copied by the build)
 source/               originals: drawings, sketchbook, screenshots, covers, the portrait and photo stencils, Terry, linefield
 scripts/              build, images, cards, contact sheet, contrast check, local server
@@ -160,6 +160,17 @@ The separate Substack article remains a draft in the private game repository.
 - **Hot-take pieces:** `STAGE_ART` in `scripts/lib/pages.mjs` lists the linefield pieces in the order the
   takes use them (take n gets piece n mod 5). A new piece is a baked export from linefield's `downloads/`
   copied into `source/linefield/` (the build bakes the reduced-motion hold in), then added to that list.
+- **Refreshing the [linefield study](https://classiccottrell.ca/work/linefield/#scenery)** starts with the project entry in
+  `data/work.json`. Update the summary, numbers, control audit and `live.pieces` there.
+  The example on About this site reads the same entry. Copy each matching standalone
+  HTML download into `source/linefield/`. These exports handle reduced motion and
+  pause themselves. The build passes them through unchanged so Play can still advance
+  time. The older decorative pieces keep their speed override.
+  The study loads one export at a time. Its Spin slider sets `rotY` and carries that
+  angle to the editor in `#spin=degrees,0`. Use drawings with Spin and Tilt.
+  Refresh the gallery capture, home montage and square card in `source/work/`.
+  Run `npm run images`, `npm run cards`, `npm run build` and `npm test` in that order.
+  The final build fingerprints the new files, including the card and HTML previews.
 - **The Terry exploded view:** the seven sheets are inline SVG in `scripts/lib/lab.mjs`;
   `assets/js/site.js` ("the lab") lifts the sheet for the step being read. The plate for
   its case study is a screenshot composed into `source/work/terry-home-lab.png`; redo it
@@ -212,5 +223,6 @@ The separate Substack article remains a draft in the private game repository.
 ## Credits
 
 Fonts under the SIL Open Font License (`assets/fonts/OFL-*.txt`). axe-core
-under the Mozilla Public License 2.0. Grain Field, Terminator, Dark Nebula, Infall and Longwave are from
+under the Mozilla Public License 2.0. Grain Field, Terminator, Dark Nebula, Infall,
+Longwave, Folded Distance, Veil Current and Salt Meridian are from
 [linefield](https://github.com/Classiccottrell/linefield) (MIT). Terry drew himself.

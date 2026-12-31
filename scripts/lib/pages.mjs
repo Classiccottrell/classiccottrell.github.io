@@ -151,21 +151,29 @@ const section = (sec, p, printIt) => h`
 ${p.pullQuote && (sec.paragraphs || []).some((t) => t.includes(p.pullQuote)) ? h`<figure class="pq-fig"><blockquote class="pq"><p>${inline(p.pullQuote)}</p></blockquote><figcaption class="note">From “${inline(sec.heading)}”</figcaption></figure>` : ''}`;
 
 // A live example in the case study. The ordinary editor links work without JS.
-const liveBand = ({ collection, pieces }) => {
+const liveBand = ({ studies }) => {
+  const first = studies[0].pieces[0];
   const editor = (scene) => `https://classiccottrell.github.io/linefield/pieces/${scene.slug}/`;
+  const layout = `https://classiccottrell.github.io/linefield/layout/?piece=${first.slug}`;
   return h`<section class="band live-band" id="scenery" aria-labelledby="live-h">
     <div class="wrap scene-layout">
       <div class="scene-intro">
-        <p class="note">Live study · ${esc(collection)}</p>
-        <h2 class="h2" id="live-h">Turn the landscape.</h2>
+        <p class="note">Live studies</p>
+        <h2 class="h2" id="live-h">Turn the drawing.</h2>
         <p class="scene-guide" id="spin-guide">Drag sideways on the drawing or use the Spin slider.</p>
-        <div class="scene-choices" role="group" aria-label="Choose a drawing">${pieces.map((piece, i) => h`
-          <button type="button" aria-pressed="${String(i === 0)}" data-src="/assets/linefield/${esc(piece.slug)}.html" data-editor="${esc(editor(piece))}" data-description="${esc(piece.description)}"><span class="note" aria-hidden="true">${pad2(i + 1)}</span><span>${esc(piece.title)}</span></button>`)}
+        <div class="scene-studies" role="group" aria-label="Choose a study">${studies.map((group, i) => h`
+          <button class="tool" data-study="${i}" aria-pressed="${String(i === 0)}" type="button">${esc(group.title)}</button>`)}
         </div>
-        <p class="scene-links">Open a drawing in linefield. ${pieces.map(piece => link(editor(piece), piece.title)).join(' · ')}</p>
+        ${studies.map((group, g) => h`<div class="scene-choices" role="group" aria-label="${esc(group.title)} drawings"${g ? ' hidden' : ''}>${group.pieces.map((piece, i) => h`
+          <button type="button" aria-pressed="${String(i === 0)}" data-slug="${esc(piece.slug)}" data-src="/assets/linefield/${esc(piece.slug)}.html" data-editor="${esc(editor(piece))}" data-description="${esc(piece.description)}"><span class="note" aria-hidden="true"></span><span class="scene-name">${esc(piece.title)}</span><span class="scene-arrow" aria-hidden="true"></span></button>`)}
+        </div>`)}
+        <div class="scene-links">
+          <p>Open a drawing in linefield.</p>
+          ${studies.map(group => h`<p><strong>${esc(group.title)}</strong> ${group.pieces.map(piece => link(editor(piece), piece.title)).join(' · ')}</p>`)}
+        </div>
       </div>
       <div class="scene-stage">
-        <div class="scene-art" role="img" aria-label="${esc(pieces[0].description)}"></div>
+        <div class="scene-art" role="img" aria-label="${esc(first.description)}"></div>
         <div class="scene-controls">
           <label class="note" for="scene-spin">Spin</label>
           <input id="scene-spin" type="range" min="-180" max="180" value="0" aria-describedby="spin-guide">
@@ -174,7 +182,7 @@ const liveBand = ({ collection, pieces }) => {
           <button type="button" class="tool" data-play>Pause</button>
         </div>
       </div>
-      <p class="scene-open">${link(editor(pieces[0]), 'Open in editor')}</p>
+      <p class="scene-open">${link(editor(first), 'Open in editor')}${link(layout, 'Try a layout')}</p>
     </div>
   </section>`;
 };
@@ -441,7 +449,7 @@ ${pageHead({ kicker: 'About this site', title: 'About this site', lede: 'How thi
 
 <section class="wrap sec" aria-labelledby="credits-h"><div class="prose">
   <h2 class="h2" id="credits-h">Credits</h2>
-  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The home page runs ${esc(titles.format(STAGE_ART.map(([, title]) => title)))}. The ${link('/work/linefield/', 'linefield case study')} runs ${esc(titles.format(study.live.pieces.map(p => p.title)))}. All are MIT licensed.</p>
+  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The home page runs ${esc(titles.format(STAGE_ART.map(([, title]) => title)))}. The ${link('/work/linefield/', 'linefield case study')} runs ${esc(titles.format(study.live.studies.flatMap(group => group.pieces.map(p => p.title))))}. All are MIT licensed.</p>
   <p>The source is on ${link('https://github.com/Classiccottrell/classiccottrell.github.io', 'GitHub')}. The previous version of the site is kept on the <code>v1-classic</code> branch.</p>
 </div></section>`;
   return page(ctx, { path: '/about-this-site/', title: 'About this site', description: 'How this site is made, what it’s made of, and a button that checks it.', card: 'about-this-site', main });

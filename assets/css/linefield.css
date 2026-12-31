@@ -8,17 +8,26 @@
 .scene-intro h2{margin:12px 0}
 .scene-guide,.scene-links{line-height:1.45}
 .scene-guide{color:var(--band-fg);max-width:32ch}
+.scene-open{display:flex;flex-wrap:wrap;gap:0 1.25em}
 .scene-open a{display:inline-flex;align-items:center;gap:.45em;min-height:44px}
-.live-band:not(.interactive) :is(.scene-guide,.scene-choices,.scene-stage,.scene-open),
+.live-band:not(.interactive) :is(.scene-guide,.scene-studies,.scene-choices,.scene-stage,.scene-open),
 .live-band.interactive .scene-links{display:none}
 
-.scene-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.scene-studies{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
+.scene-studies .tool{min-height:44px;color:var(--proof);border-color:var(--pencil);padding-inline:12px}
+.scene-studies .tool[aria-pressed=true]{background:var(--proof);color:var(--ground);border-color:var(--proof)}
+.scene-links p+p{margin-top:10px}
+.scene-links strong{display:block;margin-bottom:2px}
+.scene-choices[hidden]{display:none}
+.scene-choices{counter-reset:drawing;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 .scene-choices button{
   display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--pencil);padding:10px 3px;
   min-height:46px;text-align:left;font:500 1rem/1.15 var(--f-ink);text-wrap:balance;
   color:var(--band-muted);background:transparent;cursor:pointer;
 }
-.scene-choices button .note{color:inherit}
+.scene-arrow{display:none}
+.scene-choices button .note{color:inherit;counter-increment:drawing}
+.scene-choices button .note::before{content:counter(drawing,decimal-leading-zero)}
 .scene-choices button[aria-pressed=true]{color:var(--proof);border-top:2px solid;padding-top:9px}
 .scene-choices button:hover{color:var(--fg)}
 .scene-stage{min-width:0}
@@ -36,22 +45,25 @@
 .scene-controls input{margin:0;width:100%;min-width:0;height:44px;accent-color:var(--proof);cursor:pointer}
 .scene-controls .tool{min-width:68px;min-height:44px;border-width:1px}
 @media (max-width:579px){
-  .scene-choices{grid-template-columns:1.25fr .95fr 1fr}
+  .scene-studies .tool{flex:1;padding-inline:6px}
+  .scene-choices .scene-name{overflow-wrap:anywhere}
   .scene-choices button{font-size:clamp(.9rem,4vw,1rem)}
   .scene-choices button .note{display:none}
   .scene-controls{gap:6px}
   .scene-controls .tool{min-width:56px;padding-inline:5px}
 }
 @media (max-width:359px){
-  .scene-choices{grid-template-columns:repeat(3,1fr)}
-  .scene-choices button span:last-child{max-width:7.5ch}
+  .scene-studies .tool{font-size:.65rem;padding-inline:4px}
+  .scene-choices{gap:4px}
+  .scene-choices button{font-size:.81rem;letter-spacing:-.02em}
 }
 @media (min-width:860px){
   .interactive .scene-layout{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto auto;column-gap:4vw;row-gap:0}
   .scene-intro{grid-column:1;grid-row:1;align-self:end}
-  .scene-choices{grid-template-columns:1fr;gap:0;max-width:300px;margin-top:26px}
+  .scene-choices{grid-template-columns:1fr;gap:0;max-width:300px;margin-top:16px}
   .scene-choices button{font-size:1.2rem;min-height:52px}
-  .scene-choices button[aria-pressed=true]::after{content:"→";margin-left:auto}
+  .scene-choices button[aria-pressed=true] .scene-arrow{display:block;margin-left:auto}
+  .scene-arrow::before{content:"→"}
   .scene-open{grid-column:1;grid-row:2;align-self:start;margin-top:14px}
   .scene-stage{grid-column:2;grid-row:1/3;align-self:center}
   .scene-art{height:clamp(360px,35vw,476px)}

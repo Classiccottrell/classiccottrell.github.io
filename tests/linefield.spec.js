@@ -3,7 +3,9 @@ import { work } from './helpers.js';
 
 const study = work.find(p => p.slug === 'linefield');
 const path = '/work/linefield/';
+const drawings = study.live.studies.flatMap(group => group.pieces);
 const editor = slug => 'https://classiccottrell.github.io/linefield/pieces/' + slug + '/';
+const layout = slug => 'https://classiccottrell.github.io/linefield/layout/?piece=' + slug;
 
 async function openStudy(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -19,7 +21,9 @@ async function openStudy(page) {
 async function pixels(band) {
   return band.frameLocator('iframe').locator('canvas').evaluate(async canvas => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return canvas.toDataURL();
+    // Compare every pixel without encoding and sending a full PNG on each poll.
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', data)).join(',');
   });
 }
 
@@ -37,9 +41,10 @@ test('Scenery turns the drawing at rest and carries each angle into its editor',
   await page.mouse.up();
   await expect(slider).toHaveValue('90');
   await expect(link).toHaveAttribute('href', editor('folded-distance') + '#spin=90,0');
+  await expect(band.getByRole('link', { name: 'Try a layout' })).toHaveAttribute('href', layout('folded-distance') + '#spin=90,0');
   expect((await pixels(band)) === first).toBe(false);
 
-  for (const { slug, title } of study.live.pieces.slice(1)) {
+  for (const { slug, title } of study.live.studies[0].pieces.slice(1)) {
     const button = band.getByRole('button', { name: title });
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -56,6 +61,54 @@ test('Scenery turns the drawing at rest and carries each angle into its editor',
   await band.getByRole('button', { name: 'Front' }).click();
   await expect(slider).toHaveValue('0');
   expect((await pixels(band)) === first).toBe(true);
+});
+
+test('the three studies retain their drawing and angle with one live export', async ({ page }) => {
+  const band = await openStudy(page);
+  const slider = band.getByRole('slider', { name: 'Spin' });
+  const live = band.locator('iframe');
+  for (const [index, group] of study.live.studies.entries()) {
+    const switcher = band.getByRole('button', { name: group.title, exact: true });
+    await switcher.click();
+    await expect(switcher).toHaveAttribute('aria-pressed', 'true');
+    await expect(band.locator('.scene-choices:visible')).toHaveCount(1);
+    for (const { slug, title } of group.pieces) {
+      await band.getByRole('button', { name: title, exact: true }).click();
+      await expect(live).toHaveCount(1);
+      await expect(live).toHaveAttribute('src', new RegExp('/' + slug + '\\.html\\?v=[a-f0-9]{10}$'));
+      const before = await pixels(band);
+      await slider.press('PageUp');
+      expect(Number(await slider.inputValue())).toBeGreaterThan(0);
+      expect((await pixels(band)) === before).toBe(false);
+      const angle = '#spin=' + await slider.inputValue() + ',0';
+      await expect(band.getByRole('link', { name: 'Open in editor' })).toHaveAttribute('href', editor(slug) + angle);
+      await expect(band.getByRole('link', { name: 'Try a layout' })).toHaveAttribute('href', layout(slug) + angle);
+      if (index || slug !== 'folded-distance') expect(new URL(page.url()).searchParams.get('drawing')).toBe(slug);
+    }
+  }
+  await band.getByRole('button', { name: 'Grain', exact: true }).click();
+  await expect(band.getByRole('button', { name: 'Bias Cut' })).toHaveAttribute('aria-pressed', 'true');
+  expect(Number(await slider.inputValue())).toBeGreaterThan(0);
+  await page.reload();
+  await expect(live).toHaveAttribute('src', /grain-mask\.html\?v=/);
+  await expect(band.getByRole('button', { name: 'Grain', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(slider).toHaveValue('0');
+});
+
+test('a direct link loads only the requested drawing and handles an unknown slug', async ({ page }) => {
+  const loaded = [];
+  page.on('request', request => {
+    if (request.url().includes('/assets/linefield/') && request.resourceType() === 'document') {
+      loaded.push(new URL(request.url()).pathname);
+    }
+  });
+  for (const [query, expected] of [['thunderhead', 'thunderhead'], ['unknown', 'folded-distance']]) {
+    await page.goto(path + '?drawing=' + query + '#scenery');
+    const band = page.locator('#scenery');
+    await band.scrollIntoViewIfNeeded();
+    await expect(band.frameLocator('iframe').locator('canvas')).toBeVisible();
+    expect(loaded.splice(0)).toEqual(['/assets/linefield/' + expected + '.html']);
+  }
 });
 
 test('reduced motion starts still, explicit playback runs only in view, pause survives scrolling', async ({ page }) => {
@@ -100,10 +153,10 @@ test('touch turns the artwork sideways and leaves vertical drags to the page', a
   await page.close();
 });
 
-test('without JavaScript the three editor links and annotated gallery remain available', async ({ browser }) => {
+test('without JavaScript all nine editor links and annotated gallery remain available', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
   await page.goto(path);
-  for (const { slug, title } of study.live.pieces) {
+  for (const { slug, title } of drawings) {
     const link = page.getByRole('link', { name: title });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', editor(slug));
@@ -118,7 +171,7 @@ test('a missing preview falls back to the editor links', async ({ page }) => {
   await page.route('**/assets/linefield/veil-current.html*', route => route.fulfill({ status: 404, body: 'Missing' }));
   const band = await openStudy(page);
   await band.getByRole('button', { name: 'Veil Current' }).click();
-  await expect(band.locator('.scene-links a')).toHaveCount(3);
+  await expect(band.locator('.scene-links a')).toHaveCount(drawings.length);
   await expect(band.getByRole('link', { name: 'Veil Current' })).toHaveAttribute('href', editor('veil-current'));
   await expect(band.locator('iframe')).toHaveCount(0);
   await expect(band.locator('.scene-controls')).toBeHidden();

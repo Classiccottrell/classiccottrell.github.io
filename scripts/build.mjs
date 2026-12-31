@@ -59,7 +59,7 @@ if (existsSync(axeSrc)) outputs.set('assets/vendor/axe.min.js', readFileSync(axe
 // The case study uses unmodified exports with native reduced-motion handling.
 // Only the older decorative pieces need a speed override. Freezing speed on
 // an interactive piece would leave its explicit Play button ineffective.
-const scenes = new Set(ctx.work.flatMap(p => p.live?.pieces?.map(s => `${s.slug}.html`) || []));
+const scenes = new Set(ctx.work.flatMap(p => p.live?.studies.flatMap(group => group.pieces.map(s => `${s.slug}.html`)) || []));
 const TUNING = { 'grain-field.html': { density: 1.8 } };
 for (const name of readdirSync(path.join(ROOT, 'source/linefield')).filter((f) => f.endsWith('.html'))) {
   const raw = read(`source/linefield/${name}`);

@@ -34,7 +34,7 @@ assets/
   fonts/              Familjen Grotesk, Newsreader, Red Hat Mono (OFL)
   img/                images the site serves (made by npm run images)
   cards/              share cards, 1200 × 630 (made by npm run cards)
-  linefield/          HTML exports for the hot takes and the interactive Scenery study
+  linefield/          HTML exports for the hot takes and nine interactive drawings
   vendor/axe.min.js   axe-core for Run the checks (copied by the build)
 source/               originals: drawings, sketchbook, screenshots, covers, the portrait and photo stencils, Terry, linefield
 scripts/              build, images, cards, contact sheet, contrast check, local server
@@ -161,13 +161,17 @@ The separate Substack article remains a draft in the private game repository.
   takes use them (take n gets piece n mod 5). A new piece is a baked export from linefield's `downloads/`
   copied into `source/linefield/` (the build bakes the reduced-motion hold in), then added to that list.
 - **Refreshing the [linefield study](https://classiccottrell.ca/work/linefield/#scenery)** starts with the project entry in
-  `data/work.json`. Update the summary, numbers, control audit and `live.pieces` there.
+  `data/work.json`. Update the summary, numbers, control audit and `live.studies` there.
+  Each study has a title and three pieces with a slug, title and visual description.
+  Scenery, Grain and Deep Sea each keep the last angle chosen for each drawing while
+  the page is open. Link to a drawing with `?drawing=thunderhead#scenery`.
   The example on About this site reads the same entry. Copy each matching standalone
   HTML download into `source/linefield/`. These exports handle reduced motion and
   pause themselves. The build passes them through unchanged so Play can still advance
   time. The older decorative pieces keep their speed override.
   The study loads one export at a time. Its Spin slider sets `rotY` and carries that
-  angle to the editor in `#spin=degrees,0`. Use drawings with Spin and Tilt.
+  angle to both the editor and Try a layout in `#spin=degrees,0`. Choose drawings
+  with Spin and Tilt that start at zero on both axes.
   Refresh the gallery capture, home montage and square card in `source/work/`.
   Run `npm run images`, `npm run cards`, `npm run build` and `npm test` in that order.
   The final build fingerprints the new files, including the card and HTML previews.

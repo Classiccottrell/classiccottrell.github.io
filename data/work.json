@@ -314,7 +314,7 @@
       "mark": "live",
       "label": "Live, v1 in review"
     },
-    "stack": "Three.js · runs in the browser, no server",
+    "stack": "Three.js · CC WebGL · runs in the browser",
     "numbers": [
       "34 shapes",
       "22 materials",
@@ -339,7 +339,7 @@
       "src": "/assets/img/work/forma.webp",
       "width": 1360,
       "height": 900,
-      "alt": "Forma editor showing a loop of iridescent glass ribbons on black, with the Export panel open to the three Linefield drawings.",
+      "alt": "Forma editor showing iridescent glass ribbons above a midnight blue floor, with the Export panel open to the three Linefield drawings.",
       "caption": "Ribbon Knot in Optics. The Export panel shows the three finished scenes and the controls for making one of your own.",
       "callouts": [
         {
@@ -349,12 +349,12 @@
         },
         {
           "x": 73.7,
-          "y": 41.8,
+          "y": 38.7,
           "text": "Choose Flow Field, Grain Field or Funnel. Preview puts your object over the drawing."
         },
         {
-          "x": 88.1,
-          "y": 51.8,
+          "x": 92.1,
+          "y": 73.4,
           "text": "Open a finished scene or use the arrow beside it to save both layers as one HTML file."
         }
       ]
@@ -368,8 +368,8 @@
       {
         "paragraphs": [
           "A 3D shape on a transparent background is a small ask, and it should not need an account.",
-          "Forma is a shape playground that runs in the browser. Pick a shape, give it a material, set the light, and export a transparent PNG. The same composition can also become a live object on any page. Nothing uploads, and nothing needs a server.",
-          "Under the editor is a typed engine that treats shape, material, environment and effect as four separate choices that compose. That is why the same composition can leave as a PNG or as a snippet you paste into a page."
+          "Try a knot in Studio. Give it a glass surface and look for the stripes in the floor. They bend as you turn the knot. Change the glass to chrome and you can see the shape of the lights overhead.",
+          "I built Forma so I could try those changes on the same object, in the same light, without losing the camera angle. It runs in your browser. Your work stays on your device."
         ]
       },
       {
@@ -382,7 +382,7 @@
           },
           {
             "lead": "Three ways out.",
-            "text": "A transparent PNG, a copyable embed that runs live on a page, or a standalone HTML file that opens from disk."
+            "text": "Save a transparent PNG. Copy code to use the hosted player on a page. Download HTML to keep the scene, lighting and textures together in one file."
           },
           {
             "lead": "Quiet controls.",
@@ -390,25 +390,25 @@
           },
           {
             "lead": "Free, and yours.",
-            "text": "MIT licensed, no signup, no server. Self-host it or fork it."
+            "text": "MIT licensed. No account required. Use the online editor or host your own copy."
           }
         ]
       },
       {
         "heading": "What it actually took",
         "paragraphs": [
-          "Try switching from glass to chrome and back again with the scene paused. In an earlier build you could load a new light and still see the old reflection until you moved the camera. Now the editor draws a fresh frame as soon as the light arrives.",
+          "Try switching from Studio to Softbox with the scene paused. In an earlier build the new light could finish loading and you’d still see the old reflection until you moved the camera. Now the editor draws one fresh frame as soon as the light arrives.",
           "Each time you switch a shape or a material, the engine has to release the old one from GPU memory. The tests repeat those switches across 360 combinations of shape, material and lighting and check for leaks.",
-          "The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering."
+          "Another test told me the shadow was working because thousands of pixels changed when I switched it on. Then I looked under the chrome sphere in Courtyard. There was a red glow. The test now checks that the floor gets darker."
         ]
       },
       {
         "heading": "What the rework changed",
         "paragraphs": [
-          "The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.",
+          "The first version was a sphere and a dropdown. Some of the shapes that followed looked too much alike. Others were inside out. Only two environments gave the glass and metal something to reflect.",
           "In [Water Study](/work/forma/#water), the two stripes across the floor give you a way to judge how much the water bends the light. Turn the shadow off halfway through the fall. Even with the stripes there, it’s harder to tell how far the drop is from the floor.",
           "Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.",
-          "The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads as it nears the screen and the export carries the view you set. The same scene can become a still image, a live embed or its own page.",
+          "A download could open offline with a different light. If it couldn’t reach the Softbox file, the renderer quietly made a substitute. Now the file travels with the scene. I check by comparing the pixels of the same chrome sphere on the site and offline.",
           "Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still."
         ]
       }

@@ -124,7 +124,7 @@ and Work index open `/play/ascii-night/` in the same tab. The game needs
 JavaScript and WebGL 2. The portfolio pages only load still artwork. Browser
 Back returns to the page you launched from.
 
-This is a standalone release from `Classiccottrell/ascii` at `8613a88`. It
+This is a standalone release from `Classiccottrell/ascii` at `ba0e186`. It
 works on both static hosts without a third-party embed. To update it, use
 Node 22.12 or newer with the two checkouts side by side. From this checkout:
 
@@ -135,10 +135,12 @@ npm run build
 npm test
 ```
 
-Use a clean game checkout without local recordings. Review the hashed
-JavaScript and CSS, launch page and Three.js and DejaVu notices under
-`play/ascii-night/` together. Update the revision above with each release.
-Check both Begin and the fixed brook walk at `/play/ascii-night/?walk=brook&seed=39`.
+Use a clean game checkout. The importer checks the three Midnight_Classic
+recordings against their SHA-256 digests and the bundle that uses them.
+It rejects missing, altered or extra assets. Review the hashed JavaScript,
+CSS, MP3s, launch page and Three.js and DejaVu notices in `play/ascii-night/`
+together. Update the revision above with each release. Check Begin, the
+character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=brook&seed=39`.
 
 ## Common edits
 

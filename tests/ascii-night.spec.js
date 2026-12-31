@@ -18,10 +18,16 @@ test('ASCII Night loads only after Play, then starts from the sunset', async ({ 
   await page.getByRole('link', { name: 'Play ASCII Night' }).click();
   await expect(page).toHaveURL(game);
   await page.getByRole('button', { name: 'Begin' }).click();
+  const picker = page.getByRole('dialog', { name: 'Character' });
+  await expect(picker).toContainText('same empty cabin');
+  await picker.getByRole('button', { name: 'Lamplighter' }).click();
+  await expect(picker).toContainText('took the wick');
+  await picker.getByRole('button', { name: 'Enter the woods' }).click();
   await expect(page.locator('#title')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible({ timeout: 20000 });
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Character/ })).toContainText('Lamplighter');
   expect(errors).toEqual([]);
   await page.goBack();
   await expect(page).toHaveURL(project);
@@ -53,4 +59,61 @@ test('the game explains its requirements and links back with scripting off', asy
   } finally {
     await page.close();
   }
+});
+
+test('the published game carries a chosen outfit and three playable recordings into the walk', async ({ page }) => {
+  test.setTimeout(100_000);
+  await page.setViewportSize({ width: 393, height: 660 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  // Observe the real media elements without replacing play(), decoding or Web Audio.
+  await page.addInitScript(() => {
+    const connect = AudioContext.prototype.createMediaElementSource;
+    window.tracks = [];
+    AudioContext.prototype.createMediaElementSource = function (element) {
+      window.tracks.push(element);
+      return connect.call(this, element);
+    };
+  });
+  const playing = cue => page.waitForFunction(name => window.tracks.some(track =>
+    track.currentSrc.includes('/' + name + '-') && track.currentTime > 0.1 &&
+    track.readyState >= 2 && !track.paused && !track.error), cue, { timeout: 15_000 });
+  const button = name => page.getByRole('button', { name });
+  await page.goto(game);
+  await button('Character').click();
+  const character = page.getByRole('dialog', { name: 'Character' });
+  await expect(character.locator('button[aria-pressed="false"]')).toHaveCount(3);
+  await button('Trapper').click();
+  await expect(character).toContainText('Bare footprints');
+  await button('Homesteader').click();
+  await expect(character).toContainText('your father');
+  await button('View outfit').click();
+  await expect(button('View face')).toBeVisible();
+  await button('Choose character').click();
+  await button('Music').click();
+  await playing('woods');
+  const woods = button(/^Woods/);
+  await woods.click();
+  await playing('lake');
+  await woods.click();
+  await playing('orbit');
+  await woods.click();
+  await playing('woods');
+  await button('Back').click();
+  await button('Begin').click();
+  await expect(button(/Menu/)).toBeVisible({ timeout: 20_000 });
+  await button(/Menu/).click();
+  await expect(button(/^Character/)).toContainText('Homesteader');
+  await button(/^Music/).click();
+  await expect(button(/^Volume/)).toContainText('Medium');
+  await button(/^Volume/).click();
+  await expect(button(/^Volume/)).toContainText('Loud');
+  await page.reload();
+  await button('Character').click();
+  await expect(character.getByRole('button', { pressed: true })).toContainText('Homesteader');
+  await page.keyboard.press('Escape');
+  await button('Music').click();
+  await expect(button(/^Volume/)).toContainText('Loud');
+  expect(errors).toEqual([]);
 });

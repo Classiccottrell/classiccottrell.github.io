@@ -4,6 +4,7 @@ const project = '/work/ascii-night/';
 const game = '/play/ascii-night/';
 
 test('ASCII Night loads only after Play, then starts from the sunset', async ({ page }) => {
+  test.setTimeout(100_000);
   const requests = [];
   const errors = [];
   page.on('request', req => {
@@ -25,6 +26,10 @@ test('ASCII Night loads only after Play, then starts from the sunset', async ({ 
   await picker.getByRole('button', { name: 'Enter the woods' }).click();
   await expect(page.locator('#title')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: /Take lantern/ }).click();
+  await expect(page.getByRole('button', { name: /Hang up lantern/ })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Rotate camera left' }).click();
+  await page.getByRole('button', { name: 'Rotate camera right' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Character/ })).toContainText('Lamplighter');

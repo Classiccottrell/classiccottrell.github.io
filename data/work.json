@@ -1179,7 +1179,8 @@
         "paragraphs": [
           "Choose a character at sunset. Each has a different reason to visit the cabin. Open Music to hear the three tracks by Midnight_Classic.",
           "I wanted the light to tell you where to go. The window throws a patch of orange across the path. Follow it to the cabin and a small diamond fills in when you’re close enough to open the door.",
-          "Click the ground to walk, or use the arrow keys. Press Enter at the door. On a phone, tap the door and you’ll walk over and go inside."
+          "Press Enter to take the lantern, then click to walk. Use Q and R to turn the view. On a phone, tap the lantern or door to use it and the curved arrows to turn.",
+          "There’s a folded map by the table lamp and a compass beside the bed. Put the two together and you’ll see yourself moving through the woods. Ask the traveler who drew the map."
         ],
         "image": {
           "src": "/assets/img/work/ascii-clearing.webp",

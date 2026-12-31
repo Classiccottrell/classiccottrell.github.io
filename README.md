@@ -124,7 +124,7 @@ and Work index open `/play/ascii-night/` in the same tab. The game needs
 JavaScript and WebGL 2. The portfolio pages only load still artwork. Browser
 Back returns to the page you launched from.
 
-This is a standalone release from `Classiccottrell/ascii` at `ba0e186`. It
+This is a standalone release from `Classiccottrell/ascii` at `e6ad727`. It
 works on both static hosts without a third-party embed. To update it, use
 Node 22.12 or newer with the two checkouts side by side. From this checkout:
 

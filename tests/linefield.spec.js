@@ -129,6 +129,28 @@ test('reduced motion starts still, explicit playback runs only in view, pause su
   expect((await pixels(band)) === paused).toBe(true);
 });
 
+test('only an automatic pause lifts with the system motion preference', async ({ page }) => {
+  const band = await openStudy(page);
+  const initial = await pixels(band);
+  const play = band.locator('[data-play]');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(play).toHaveText('Pause');
+  await expect.poll(async () => (await pixels(band)) !== initial).toBe(true);
+
+  await play.click();
+  const still = await pixels(band);
+  for (const reducedMotion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion });
+    await page.waitForFunction(reduce =>
+      document.querySelector('#scenery iframe').contentWindow
+        .matchMedia('(prefers-reduced-motion: reduce)').matches === reduce, reducedMotion === 'reduce');
+    await expect(play).toHaveText('Play');
+    expect((await pixels(band)) === still).toBe(true);
+  }
+  await play.click();
+  await expect.poll(async () => (await pixels(band)) !== still).toBe(true);
+});
+
 test('touch turns the artwork sideways and leaves vertical drags to the page', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const band = await openStudy(page);

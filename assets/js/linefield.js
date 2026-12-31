@@ -17,6 +17,7 @@
   let drag;
   let visible = false;
   let playing = !reduce.matches;
+  let held = false;
 
   function syncPlayback() {
     play.textContent = playing ? 'Pause' : 'Play';
@@ -95,10 +96,11 @@
   band.querySelector('[data-front]').addEventListener('click', () => turn(0));
   play.addEventListener('click', () => {
     playing = !playing;
+    held = !playing;
     syncPlayback();
   });
   reduce.addEventListener('change', () => {
-    if (reduce.matches) playing = false;
+    playing = !held && !reduce.matches;
     // Apply the viewer's pause after the export's own preference listener.
     requestAnimationFrame(syncPlayback);
   });

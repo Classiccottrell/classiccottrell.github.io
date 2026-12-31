@@ -20,6 +20,7 @@ sending the Work with me form, Pencils (redline) mode and Run the checks.
 data/                 the content: edit these, then npm run build
   site.json           name, headline, description, availability, navigation, links, bio, url
   work.json           case studies: title block fields, plate, callouts, sections
+  water-study.json    Forma’s Water Study and the camera for the opening frame
   guide.json          the Terry build-your-own guide: steps, prompts, known mistakes, Substack sources
   takes.json          hot takes with receipts (set "retired" to retire one in public)
   rules.json          the rules, R-01 onward
@@ -175,6 +176,18 @@ The separate Substack article remains a draft in the private game repository.
   Refresh the gallery capture, home montage and square card in `source/work/`.
   Run `npm run images`, `npm run cards`, `npm run build` and `npm test` in that order.
   The final build fingerprints the new files, including the card and HTML previews.
+- **Updating [Water Study](https://classiccottrell.ca/work/forma/#water)** uses the
+  scene in `data/water-study.json`. It holds Forma’s own scene-link payload.
+  Take the 50 mm shot, set Melt to 60% and enable Floor shadow. The renderer
+  for these images is in [Forma #67](https://github.com/Classiccottrell/forma/pull/67).
+  After building Forma, run
+  `node scripts/water-study.mjs ../forma/dist/forma.browser.v0.1.0.js` from this
+  repository, then `npm run build` and `npm test`.
+  The script draws 21 frames with the shadow on and the same 21 with it off
+  in an offline headless browser with SwiftShader. The case study serves a
+  still and one WebP sheet. It never loads the renderer. The editor link
+  carries the chosen melt position, shadow and camera. The still and its
+  original link also work with JavaScript disabled.
 - **The Terry exploded view:** the seven sheets are inline SVG in `scripts/lib/lab.mjs`;
   `assets/js/site.js` ("the lab") lifts the sheet for the step being read. The plate for
   its case study is a screenshot composed into `source/work/terry-home-lab.png`; redo it

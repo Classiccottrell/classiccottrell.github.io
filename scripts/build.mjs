@@ -28,6 +28,7 @@ const bytes = (list) => list.reduce((s, f) => s + statSync(path.join(ROOT, f)).s
 // ---------------------------------------------------------------- data
 const ctx = {
   site: json('data/site.json'),
+  water: json('data/water-study.json'),
   work: json('data/work.json').sort((a, b) => a.number - b.number),
   takes: json('data/takes.json'),
   rules: json('data/rules.json'),

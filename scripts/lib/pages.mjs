@@ -187,13 +187,45 @@ const liveBand = ({ studies }) => {
   </section>`;
 };
 
+// The static link is the shared scene for the opening still. It works before
+// the optional film strip loads and when scripting is unavailable.
+const waterStudy = (scene) => {
+  const hash = Buffer.from(JSON.stringify(scene)).toString('base64url');
+  const editor = `https://classiccottrell.github.io/forma/editor#scene=${hash}`;
+  return h`<section class="band water-study" id="water" aria-labelledby="water-h">
+    <div class="wrap water-layout">
+      <div class="water-intro">
+        <p class="note">Water Study · 50 mm</p>
+        <h2 class="h2" id="water-h">From drop to pool.</h2>
+        <p>Follow the two stripes through the water. As the drop spreads across the floor, the stripes bend and the shadow widens.</p>
+      </div>
+      <div class="water-stage">
+        <div class="water-view" data-src="/assets/img/work/water-frames.webp">
+          <img src="/assets/img/work/water-study.webp" width="640" height="400" alt="A clear dome of water settling on a grey floor with two dark stripes.">
+        </div>
+        <div class="water-controls" hidden>
+          <label for="melt" class="note">Melt</label>
+          <input id="melt" type="range" min="0" max="100" step="5" value="60" aria-describedby="water-guide">
+          <span aria-hidden="true">60%</span>
+          <label class="water-shadow"><input type="checkbox" checked>Floor shadow</label>
+        </div>
+      </div>
+      <div class="water-open">
+        <p class="water-guide" id="water-guide" hidden>Drag across the image or use the slider to step through 21 stills from Forma.</p>
+        ${link(editor, 'Edit this frame')}
+      </div>
+    </div>
+  </section>`;
+};
+
 export function caseStudy(ctx, p) {
   const { work } = ctx;
   const i = work.indexOf(p);
   const prev = work[i - 1], next = work[i + 1];
   const take = p.take && takeOf(ctx, p.take);
+  const water = p.slug === 'forma';
   // Printed, a case study is a spec sheet: title block, plate and what it actually took.
-  const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live })}</div>` : '';
+  const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live || water })}</div>` : '';
   const took = p.sections.find((s) => /what it actually took/i.test(s.heading || ''));
   const rows = [
     { dt: 'Role', dd: esc(p.role) },
@@ -207,8 +239,8 @@ export function caseStudy(ctx, p) {
   const main = h`
 <article class="cs">
   ${pageHead({ kicker: h`<a href="/work/">Work</a> / ${pad2(p.number)} · ${esc(p.kind)}`, title: inline(p.title), lede: inline(p.standfirst), extra: h`${p.note ? h`<p class="cs-note">${mark(p.status.mark)}${inline(p.note)}</p>` : ''}${tblock(rows, 'cs-tb')}` })}
-  ${p.live ? liveBand(p.live) : screenshot}
-  ${p.live ? screenshot : ''}
+  ${p.live ? liveBand(p.live) : water ? waterStudy(ctx.water) : screenshot}
+  ${p.live || water ? screenshot : ''}
   <div class="wrap cs-body">${p.sections.map((s) => section(s, p, !took || s === took))}</div>
   <nav class="wrap pn-wrap" aria-label="More work"><div class="pn-nav">
     ${prev ? h`<a class="lnk" href="/work/${esc(prev.slug)}/"><span aria-hidden="true">←</span> ${pad2(prev.number)} ${inline(prev.title)}</a>` : h`<a class="lnk" href="/work/">All work</a>`}
@@ -217,7 +249,8 @@ export function caseStudy(ctx, p) {
 </article>`;
   return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main,
     head: p.live ? h`<link rel="stylesheet" href="/assets/css/linefield.css">
-<script src="/assets/js/linefield.js" defer></script>` : '',
+<script src="/assets/js/linefield.js" defer></script>` : water ? h`<link rel="stylesheet" href="/assets/css/water.css">
+<script src="/assets/js/water.js" defer></script>` : '',
   });
 }
 

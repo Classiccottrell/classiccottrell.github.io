@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { work } from './helpers.js';
+import { swipe, work } from './helpers.js';
 
 const study = work.find(p => p.slug === 'linefield');
 const path = '/work/linefield/';
@@ -133,21 +133,12 @@ test('touch turns the artwork sideways and leaves vertical drags to the page', a
   const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const band = await openStudy(page);
   const slider = band.getByRole('slider');
-  const cdp = await page.context().newCDPSession(page);
-  const rect = await band.locator('.scene-art').boundingBox();
-  const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-  const swipe = async (dx, dy) => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    for (let i = 1; i <= 6; i++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] });
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  };
-  await swipe(110, 0);
+  const artwork = band.locator('.scene-art');
+  await swipe(artwork, 110, 0);
   const turned = await slider.inputValue();
   expect(Number(turned)).toBeGreaterThan(70);
   const before = await page.evaluate(() => scrollY);
-  await swipe(4, -100);
+  await swipe(artwork, 4, -100);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
   await expect(slider).toHaveValue(turned);
   await page.close();

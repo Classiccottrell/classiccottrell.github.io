@@ -26,7 +26,8 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=c6023b6060">
 <script>document.documentElement.className='js'</script>
 <script src="/assets/js/site.js?v=a6db5622de" defer></script>
-
+<link rel="stylesheet" href="/assets/css/water.css?v=dd2f29a3eb">
+<script src="/assets/js/water.js?v=24463f5be6" defer></script>
 </head>
 <body class="case">
 <a class="skip" href="#main">Skip to content</a>
@@ -53,13 +54,36 @@
   
 <dl class="tblock cs-tb"><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd><i class="sm sm-live" aria-hidden="true"></i>Live, v1 in review</dd></div><div><dt>Stack</dt><dd>Three.js · runs in the browser, no server</dd></div><div><dt>Numbers</dt><dd>34 shapes · 22 materials · 18 presets</dd></div><div><dt>Links</dt><dd><a class="lnk" href="https://classiccottrell.github.io/forma/editor">Open the editor<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/forma/scenes/into-the-well.html">Into the Well<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://github.com/Classiccottrell/forma">Source<span class="ext" aria-hidden="true"> ↗</span></a></dd></div></dl>
 </header>
+  <section class="band water-study" id="water" aria-labelledby="water-h">
+    <div class="wrap water-layout">
+      <div class="water-intro">
+        <p class="note">Water Study · 50 mm</p>
+        <h2 class="h2" id="water-h">From drop to pool.</h2>
+        <p>Follow the two stripes through the water. As the drop spreads across the floor, the stripes bend and the shadow widens.</p>
+      </div>
+      <div class="water-stage">
+        <div class="water-view" data-src="/assets/img/work/water-frames.webp?v=f7a303cca8">
+          <img src="/assets/img/work/water-study.webp?v=5535fc3ad9" width="640" height="400" alt="A clear dome of water settling on a grey floor with two dark stripes.">
+        </div>
+        <div class="water-controls" hidden>
+          <label for="melt" class="note">Melt</label>
+          <input id="melt" type="range" min="0" max="100" step="5" value="60" aria-describedby="water-guide">
+          <span aria-hidden="true">60%</span>
+          <label class="water-shadow"><input type="checkbox" checked>Floor shadow</label>
+        </div>
+      </div>
+      <div class="water-open">
+        <p class="water-guide" id="water-guide" hidden>Drag across the image or use the slider to step through 21 stills from Forma.</p>
+        <a class="lnk" href="https://classiccottrell.github.io/forma/editor#scene=eyJjIjp7InNoYXBlSWQiOiJzb2Z0LWJsb2IiLCJzaGFwZVBhcmFtcyI6eyJyYWRpdXMiOjEsImRldGFpbCI6NCwic3RyZW5ndGgiOjAuMTYsImZyZXF1ZW5jeSI6MS4zfSwibWF0ZXJpYWxJZCI6ImdsYXNzIiwibWF0ZXJpYWxQYXJhbXMiOnsiY29sb3IiOiIjZjlmZWZlIiwidHJhbnNtaXNzaW9uIjoxLCJ0aGlja25lc3MiOjEuNDV9LCJ0ZXh0dXJlSWQiOiJub25lIiwidGV4dHVyZVBhcmFtcyI6e30sImVudmlyb25tZW50SWQiOiJzdHVkaW8iLCJlbnZpcm9ubWVudFBhcmFtcyI6eyJsaWdodGluZ01vZGUiOiJlbnZpcm9ubWVudCIsImVudmlyb25tZW50U3RyZW5ndGgiOjEsImVudmlyb25tZW50Um90YXRpb24iOjAsImxpZ2h0SW50ZW5zaXR5IjoxLCJsaWdodENvbG9yIjoiI2ZmZmZmZiIsImxpZ2h0WCI6MC40NSwibGlnaHRZIjowLjY1fSwiZWZmZWN0SWRzIjpbXSwiZWZmZWN0UGFyYW1zIjp7fSwibWF0dGVyIjp7ImZvcm0iOiJsaXF1aWQiLCJkaXNwZXJzZSI6MC42LCJtb3Rpb24iOiJtYW51YWwiLCJkcml2ZSI6ImRpc3BlcnNlIiwiY3Vyc29yIjoib2ZmIiwic3RyZW5ndGgiOjEsInJhZGl1cyI6MC4yMiwiZGVuc2l0eSI6Im1lZGl1bSJ9fSwidiI6eyJmb3YiOjI2Ljk5MTQ2NjU2MTU5MTYyMiwiem9vbSI6MSwic2hhZG93Ijp7ImVuYWJsZWQiOnRydWUsInN0cmVuZ3RoIjowLjQ1LCJzb2Z0bmVzcyI6MC41fSwiZmlsbCI6MC40NiwiYW5jaG9yIjp7IngiOjAuNSwieSI6MC4zMzMzMzMzMzMzMzMzMzMzfSwiYXppbXV0aCI6MCwiZWxldmF0aW9uIjoxNH19">Edit this frame<span class="ext" aria-hidden="true"> ↗</span></a>
+      </div>
+    </div>
+  </section>
   <div class="wrap">
 <figure class="plate has-legend">
-  <div class="panel crop callouts"><img src="/assets/img/work/forma.webp?v=26d8a2f44e" width="1360" height="900" alt="Forma editor showing a loop of iridescent glass ribbons on black, with the Export panel open to the three Linefield drawings."><span class="mk" style="--x:54.7%;--y:29.5%" aria-hidden="true">1</span><span class="mk" style="--x:73.7%;--y:41.8%" aria-hidden="true">2</span><span class="mk" style="--x:88.1%;--y:51.8%" aria-hidden="true">3</span></div>
+  <div class="panel crop callouts"><img src="/assets/img/work/forma.webp?v=26d8a2f44e" width="1360" height="900" alt="Forma editor showing a loop of iridescent glass ribbons on black, with the Export panel open to the three Linefield drawings." loading="lazy" decoding="async"><span class="mk" style="--x:54.7%;--y:29.5%" aria-hidden="true">1</span><span class="mk" style="--x:73.7%;--y:41.8%" aria-hidden="true">2</span><span class="mk" style="--x:88.1%;--y:51.8%" aria-hidden="true">3</span></div>
   <ol class="legend"><li><span class="mk" aria-hidden="true">1</span><span>The light catches the rim of each plate in Ribbon Knot. Change the angle to see the colours travel around the bend.</span></li><li><span class="mk" aria-hidden="true">2</span><span>Choose Flow Field, Grain Field or Funnel. Preview puts your object over the drawing.</span></li><li><span class="mk" aria-hidden="true">3</span><span>Open a finished scene or use the arrow beside it to save both layers as one HTML file.</span></li></ol>
   <figcaption class="note cap">Fig. 1 · Ribbon Knot in Optics. The Export panel shows the three finished scenes and the controls for making one of your own.</figcaption>
 </figure></div>
-  
   <div class="wrap cs-body">
 <section class="cs-sec">
   
@@ -84,7 +108,7 @@
 <section class="cs-sec cs-print">
   <h2 class="cs-h">What it actually took</h2>
   
-  <p>The hard part is invisible. Every time you switch a shape or a material, the engine has to hand the old one back to the GPU. Miss one and the tab slowly eats memory. So the test suite cycles compositions at least fifty times across a stratified sample of 360 shape, material and environment combinations, and checks that nothing is left behind.</p><p>The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering.</p>
+  <p>Try switching from glass to chrome and back again with the scene paused. In an earlier build you could load a new light and still see the old reflection until you moved the camera. Now the editor draws a fresh frame as soon as the light arrives.</p><p>Each time you switch a shape or a material, the engine has to release the old one from GPU memory. The tests repeat those switches across 360 combinations of shape, material and lighting and check for leaks.</p><p>The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering.</p>
   
   
   
@@ -94,7 +118,7 @@
 <section class="cs-sec">
   <h2 class="cs-h">What the rework changed</h2>
   
-  <p>The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.</p><p>Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.</p><p>The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads as it nears the screen and the export carries the view you set. The same scene can become a still image, a live embed or its own page.</p><p>Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still.</p>
+  <p>The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.</p><p>In <a href="/work/forma/#water">Water Study</a>, the two stripes across the floor give you a way to judge how much the water bends the light. Turn the shadow off halfway through the fall. Even with the stripes there, it’s harder to tell how far the drop is from the floor.</p><p>Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.</p><p>The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads as it nears the screen and the export carries the view you set. The same scene can become a still image, a live embed or its own page.</p><p>Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still.</p>
   
   
   

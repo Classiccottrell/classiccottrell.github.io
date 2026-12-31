@@ -397,7 +397,8 @@
       {
         "heading": "What it actually took",
         "paragraphs": [
-          "The hard part is invisible. Every time you switch a shape or a material, the engine has to hand the old one back to the GPU. Miss one and the tab slowly eats memory. So the test suite cycles compositions at least fifty times across a stratified sample of 360 shape, material and environment combinations, and checks that nothing is left behind.",
+          "Try switching from glass to chrome and back again with the scene paused. In an earlier build you could load a new light and still see the old reflection until you moved the camera. Now the editor draws a fresh frame as soon as the light arrives.",
+          "Each time you switch a shape or a material, the engine has to release the old one from GPU memory. The tests repeat those switches across 360 combinations of shape, material and lighting and check for leaks.",
           "The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering."
         ]
       },
@@ -405,6 +406,7 @@
         "heading": "What the rework changed",
         "paragraphs": [
           "The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.",
+          "In [Water Study](/work/forma/#water), the two stripes across the floor give you a way to judge how much the water bends the light. Turn the shadow off halfway through the fall. Even with the stripes there, it’s harder to tell how far the drop is from the floor.",
           "Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.",
           "The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads as it nears the screen and the export carries the view you set. The same scene can become a still image, a live embed or its own page.",
           "Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still."

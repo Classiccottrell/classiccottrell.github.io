@@ -249,8 +249,8 @@ export function caseStudy(ctx, p) {
 </article>`;
   return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main,
     head: p.live ? h`<link rel="stylesheet" href="/assets/css/linefield.css">
-<script src="/assets/js/linefield.js" defer></script>` : water ? h`<link rel="stylesheet" href="/assets/css/water.css">
-<script src="/assets/js/water.js" defer></script>` : '',
+<script type="module" src="/assets/js/linefield.js"></script>` : water ? h`<link rel="stylesheet" href="/assets/css/water.css">
+<script type="module" src="/assets/js/water.js"></script>` : '',
   });
 }
 

@@ -1,4 +1,6 @@
 // Drive a single, same-origin HTML export. The drawing owns time and rendering.
+import { bindScrub } from './scrub.js';
+
 (() => {
   const band = document.querySelector('#scenery');
   const art = band.querySelector('.scene-art');
@@ -14,7 +16,6 @@
   const requested = new URLSearchParams(location.search).get('drawing');
   let choice = choices.find(button => button.dataset.slug === requested) || choices[0];
   let view;
-  let drag;
   let visible = false;
   let playing = !reduce.matches;
   let held = false;
@@ -50,7 +51,8 @@
   }
 
   function select(button) {
-    drag = view = null;
+    endDrag();
+    view = null;
     choice = button;
     showGroup(choice);
     art.setAttribute('aria-label', choice.dataset.description);
@@ -105,25 +107,15 @@
     requestAnimationFrame(syncPlayback);
   });
 
-  // Match linefield's sideways spin, leaving vertical touch scrolling to the page.
-  art.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || drag) return;
-    art.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, angle: Number(slider.value), span: Math.min(1100, Math.max(410, art.clientWidth)) };
+  const endDrag = bindScrub(art, {
+    read: () => Number(slider.value),
+    adjust(start, dx, width) {
+      const span = Math.min(1100, Math.max(410, width));
+      const angle = Math.round(start + dx * 360 / span);
+      return ((angle + 180) % 360 + 360) % 360 - 180;
+    },
+    set: turn,
   });
-  art.addEventListener('pointermove', e => {
-    if (drag?.id !== e.pointerId) return;
-    const angle = Math.round(drag.angle + (e.clientX - drag.x) * 360 / drag.span);
-    turn(((angle + 180) % 360 + 360) % 360 - 180);
-  });
-  art.addEventListener('lostpointercapture', () => { drag = null; });
-  function cancel() {
-    if (!drag) return;
-    turn(drag.angle);
-    drag = null;
-  }
-  art.addEventListener('pointercancel', cancel);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
   art.addEventListener('dblclick', () => turn(0));
 
   band.classList.add('interactive');

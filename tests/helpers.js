@@ -27,7 +27,7 @@ export async function axeViolations(page) {
   });
 }
 
-export async function swipe(target, dx, dy) {
+export async function swipe(target, dx, dy, cancel = false) {
   const page = target.page();
   const rect = await target.boundingBox();
   const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
@@ -37,7 +37,7 @@ export async function swipe(target, dx, dy) {
     for (let i = 1; i <= 6; i++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] });
     }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
   } finally {
     await cdp.detach();
   }

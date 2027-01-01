@@ -159,6 +159,12 @@ test('touch turns the artwork sideways and leaves vertical drags to the page', a
   await swipe(artwork, 110, 0);
   const turned = await slider.inputValue();
   expect(Number(turned)).toBeGreaterThan(70);
+  // Release without stopping first. The very next tap should reach Front.
+  await band.locator('[data-front]').tap();
+  await expect(slider).toHaveValue('0');
+  await swipe(artwork, 110, 0);
+  await swipe(artwork, -72, 0, true);
+  await expect(slider).toHaveValue(turned);
   const before = await page.evaluate(() => scrollY);
   await swipe(artwork, 4, -100);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);

@@ -95,6 +95,12 @@ test('a horizontal swipe changes the water while a diagonal scroll leaves the fr
     await expect(slider(page)).toHaveValue('20');
     await checkScene(page, 20, true);
     expect(await y()).toBe(start);
+    await shadow(page).tap();
+    await checkScene(page, 20, false);
+    await shadow(page).tap();
+    await swipe(artwork, 82, 0, true);
+    await expect(slider(page)).toHaveValue('20');
+    await checkScene(page, 20, true);
     await swipe(artwork, 25, -120);
     await expect.poll(y).toBeGreaterThan(start);
     await expect(slider(page)).toHaveValue('20');

@@ -1,5 +1,7 @@
 // The editor link holds the same composition and camera as the photograph.
 // A single sheet keeps scrubbing local. Keep the still and its link on error.
+import { bindScrub } from './scrub.js';
+
 (() => {
   const band = document.querySelector('.water-study');
   if (!band) return;
@@ -46,30 +48,14 @@
     shadow.addEventListener('change', show);
     window.addEventListener('pageshow', show);
 
-    // Drag from the current pose, letting vertical swipes scroll the page.
-    let drag;
-    view.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0 || drag) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, n: melt.valueAsNumber, width: view.clientWidth };
-      view.setPointerCapture(e.pointerId);
-    });
-    view.addEventListener('pointermove', e => {
-      if (drag?.id !== e.pointerId) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.started && e.pointerType === 'touch') {
-        const dy = Math.abs(e.clientY - drag.y);
-        if (dy > 6 && dy > Math.abs(dx)) { drag = null; return; }
-        if (Math.abs(dx) < 8) return;
-        drag.started = true;
-      }
-      const steps = Math.round(dx * 32 / drag.width);
-      const n = Math.max(0, Math.min(100, drag.n + 5 * steps));
-      if (n !== melt.valueAsNumber) {
+    bindScrub(view, {
+      read: () => melt.valueAsNumber,
+      adjust: (start, dx, width) => Math.max(0, Math.min(100, start + 5 * Math.round(dx * 32 / width))),
+      set(n) {
         melt.value = n;
         show();
-      }
+      },
     });
-    view.addEventListener('lostpointercapture', () => { drag = null; });
   };
 
   const load = () => { sheet.src = view.dataset.src; };

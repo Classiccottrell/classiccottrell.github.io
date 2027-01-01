@@ -199,6 +199,11 @@ character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=b
   The study loads one export at a time. Its Spin slider sets `rotY` and carries that
   angle to both the editor and Try a layout in `#spin=degrees,0`. Choose drawings
   with Spin and Tilt that start at zero on both axes.
+  The Linefield and Water studies share the horizontal drag handler in
+  `assets/js/scrub.js`. On a phone, release a fast drag and immediately
+  tap Front or Floor shadow. Check that the first tap works and a vertical
+  swipe over either drawing still scrolls the page. Cancelling a gesture
+  restores the value and the editor link.
   Refresh the gallery capture, home montage and square card in `source/work/`.
   Run `npm run images`, `npm run cards`, `npm run build` and `npm test` in that order.
   The final build fingerprints the new files, including the card and HTML previews.

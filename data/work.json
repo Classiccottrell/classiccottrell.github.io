@@ -1197,5 +1197,76 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "ascii-night",
+    "number": 11,
+    "title": "ASCII Night",
+    "kind": "Browser game",
+    "group": "Games",
+    "featured": true,
+    "summary": "Carry a lantern through a forest drawn in type. The paths change each time you play.",
+    "standfirst": "There’s a light in the cabin window and a lantern by the pond. Pick it up and look down. Someone’s been here before you.",
+    "year": 2026,
+    "role": "Design and build",
+    "status": {
+      "mark": "prog",
+      "label": "Playable prototype"
+    },
+    "stack": "TypeScript · Three.js · WebGL 2",
+    "numbers": [
+      "9 light levels",
+      "11 woodland panels"
+    ],
+    "play": {
+      "label": "Play ASCII Night",
+      "href": "/play/ascii-night/"
+    },
+    "links": [
+      {
+        "label": "Start at the brook crossing",
+        "url": "/play/ascii-night/?walk=brook&seed=39"
+      }
+    ],
+    "plate": {
+      "src": "/assets/img/work/ascii-night.webp",
+      "width": 1360,
+      "height": 765,
+      "alt": "A figure with a lantern stands on a ridge above a lake. A low orange sun breaks into lines of type across the water.",
+      "caption": "The last light on the lake, just before the walk begins.",
+      "callouts": []
+    },
+    "legacyIds": [],
+    "sections": [
+      {
+        "heading": "Finding the door",
+        "paragraphs": [
+          "Choose a character at sunset. Each has a different reason to visit the cabin. Open Music to hear the three tracks by Midnight_Classic.",
+          "I wanted the light to tell you where to go. The window throws a patch of orange across the path. Follow it to the cabin and a small diamond fills in when you’re close enough to open the door.",
+          "Press Enter to take the lantern, then click to walk. Use Q and R to turn the view. On a phone, tap the lantern or door to use it and the curved arrows to turn.",
+          "There’s a folded map by the table lamp and a compass beside the bed. Put the two together and you’ll see yourself moving through the woods. Ask the traveler who drew the map."
+        ],
+        "image": {
+          "src": "/assets/img/work/ascii-clearing.webp",
+          "width": 1370,
+          "height": 775,
+          "alt": "A hooded traveler stands beside a lantern reflected in a pond. Light from the cabin window falls across the path behind them.",
+          "caption": "The clearing. Try lifting the lantern from its post, then putting it out."
+        }
+      },
+      {
+        "heading": "How dark is a dot?",
+        "paragraphs": [
+          "I built the woods in 3D, then drew each patch of light with a character. My first alphabet looked like nine shades of grey on paper. On screen, a hash and a percent sign were almost the same shade.",
+          "I measured how much of each square the letters covered in one typeface, DejaVu Sans Mono Bold, and adjusted the ink at each step. In places I print a second mark a little off centre. A sideways stroke catches the water. Two crossed strokes give a pine branch its needles."
+        ]
+      },
+      {
+        "heading": "The missing boards",
+        "paragraphs": [
+          "The woods change on every reload, but every path into the village crosses the same brook. Four boards in the middle of the bridge only hold where the light falls. Where would you hang the lantern?"
+        ]
+      }
+    ]
   }
 ]

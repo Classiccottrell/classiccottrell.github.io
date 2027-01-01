@@ -7,7 +7,7 @@ import {
   projectMeta, receipts, rule, status, stencil, takeItem, tblock,
 } from './parts.mjs';
 
-const GROUPS = ['Products', 'Agents', 'Systems', 'Tools', 'Client work'];
+const GROUPS = ['Products', 'Agents', 'Systems', 'Tools', 'Client work', 'Games'];
 const takeOf = (ctx, id) => ctx.takes.find((t) => t.id === id);
 const live = (takes) => takes.filter((t) => !t.retired);
 // The hot takes band shows one linefield piece per take, in this order (take n gets piece n mod 5).
@@ -112,23 +112,22 @@ export function home(ctx) {
 // ---------------------------------------------------------------- work
 export function workIndex(ctx) {
   const { work } = ctx;
-  // The guide hangs off its case study's row, so it can be found from here.
   const legacy = Object.fromEntries(work.flatMap((p) => p.legacyIds.map((id) => [id, p.slug])));
   const main = h`
-${pageHead({ kicker: `Work · ${work.length} projects`, title: 'Work', lede: 'Products, agents, systems and tools, and the client work before them. Every case study opens with a title block, so the role, status and numbers come first.' })}
+${pageHead({ kicker: `Work · ${work.length} projects`, title: 'Work', lede: 'Products, agents, systems, tools, client work and games. Every case study opens with a title block, so the role, status and numbers come first.' })}
 <div class="wrap groups">${GROUPS.map((g) => {
     const items = work.filter((p) => p.group === g);
     const id = `g-${g.toLowerCase().replace(/\s+/g, '-')}`;
     return items.length ? h`
   <section class="group" aria-labelledby="${id}">
     <h2 class="note" id="${id}">${esc(g)}</h2>
-    <ol class="idx">${items.map((p) => idxRow(p, { extra: p.slug === ctx.guide.slug ? { href: `/work/${p.slug}/guide/`, label: 'Build-your-own guide' } : null }))}</ol>
+    <ol class="idx">${items.map((p) => idxRow(p, { extra: p.slug === ctx.guide.slug ? { href: `/work/${p.slug}/guide/`, label: 'Build-your-own guide' } : p.play }))}</ol>
   </section>` : '';
   })}
 </div>`;
   // Old projects.html#id links arrive here (Netlify keeps the hash on its 301).
   const scripts = h`<script>(function(){var m=${JSON.stringify(legacy)};var id=location.hash.slice(1);if(m[id])location.replace('/work/'+m[id]+'/');})();</script>`;
-  return page(ctx, { path: '/work/', title: 'Work', description: 'Case studies by Matthew A. Cottrell: products, design systems, AI agents, tools and client work.', card: 'work', main, scripts });
+  return page(ctx, { path: '/work/', title: 'Work', description: 'Case studies by Matthew A. Cottrell covering products, design systems, AI agents, tools, client work and games.', card: 'work', main, scripts });
 }
 
 const roadmap = (stages, linkTo) => {
@@ -224,6 +223,7 @@ export function caseStudy(ctx, p) {
   const prev = work[i - 1], next = work[i + 1];
   const take = p.take && takeOf(ctx, p.take);
   const water = p.slug === 'forma';
+  const play = p.play ? h`<p class="ctas">${btn(p.play.href, p.play.label)}</p>` : '';
   // Printed, a case study is a spec sheet: title block, plate and what it actually took.
   const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live || water })}</div>` : '';
   const took = p.sections.find((s) => /what it actually took/i.test(s.heading || ''));
@@ -238,7 +238,7 @@ export function caseStudy(ctx, p) {
   if (take) rows.push({ dt: `Take · ${take.id}`, dd: h`<a class="tb-take" href="/takes/${esc(take.slug)}/">${inline(take.text)}</a>`, wide: true });
   const main = h`
 <article class="cs">
-  ${pageHead({ kicker: h`<a href="/work/">Work</a> / ${pad2(p.number)} · ${esc(p.kind)}`, title: inline(p.title), lede: inline(p.standfirst), extra: h`${p.note ? h`<p class="cs-note">${mark(p.status.mark)}${inline(p.note)}</p>` : ''}${tblock(rows, 'cs-tb')}` })}
+  ${pageHead({ kicker: h`<a href="/work/">Work</a> / ${pad2(p.number)} · ${esc(p.kind)}`, title: inline(p.title), lede: inline(p.standfirst), extra: h`${play}${p.note ? h`<p class="cs-note">${mark(p.status.mark)}${inline(p.note)}</p>` : ''}${tblock(rows, 'cs-tb')}` })}
   ${p.live ? liveBand(p.live) : water ? waterStudy(ctx.water) : screenshot}
   ${p.live || water ? screenshot : ''}
   <div class="wrap cs-body">${p.sections.map((s) => section(s, p, !took || s === took))}</div>

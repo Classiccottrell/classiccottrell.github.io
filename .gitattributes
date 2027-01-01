@@ -1,0 +1,2 @@
+# Vite output includes whitespace inside Three.js shader literals. Keep it byte-for-byte.
+play/ascii-night/assets/* linguist-generated=true -whitespace

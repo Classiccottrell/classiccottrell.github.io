@@ -7,7 +7,7 @@ The previous site is kept intact on the [`v1-classic`](https://github.com/Classi
 
 ## How it works
 
-Every page is generated from the JSON files in `data/` by a small Node build
+Portfolio pages are generated from the JSON files in `data/` by a small Node build
 (`scripts/build.mjs`) and committed. GitHub Pages and Netlify serve the repo
 exactly as it is, with no build step on the host. There is no framework and no
 bundler, and every page reads with JavaScript turned off. `assets/js/site.js`
@@ -38,6 +38,7 @@ assets/
   linefield/          HTML exports for the hot takes and nine interactive drawings
   vendor/axe.min.js   axe-core for Run the checks (copied by the build)
 source/               originals: drawings, sketchbook, screenshots, covers, the portrait and photo stencils, Terry, linefield
+play/ascii-night/     standalone game export and third-party notices
 scripts/              build, images, cards, contact sheet, contrast check, local server
 tests/                Playwright: axe on every page, no-JS, redirects, interactions, budgets
 ```
@@ -116,6 +117,31 @@ The arcade how-to is generated at `/how-to/build-a-browser-arcade/` from
 included in the sitemap and linked from Writing. Screenshots and diagrams live in
 `assets/img/arcade-guide/`; the text-only skill ZIP lives in `assets/downloads/`.
 The separate Substack article remains a draft in the private game repository.
+
+## ASCII Night
+
+Selected work opens `/work/ascii-night/`. The Play links on the project page
+and Work index open `/play/ascii-night/` in the same tab. The game needs
+JavaScript and WebGL 2. The portfolio pages only load still artwork. Browser
+Back returns to the page you launched from.
+
+This is a standalone release from `Classiccottrell/ascii` at `e6ad727`. It
+works on both static hosts without a third-party embed. To update it, use
+Node 22.12 or newer with the two checkouts side by side. From this checkout:
+
+```bash
+(cd ../ascii && npm ci && npm test && npm run build)
+npm run vendor:night -- ../ascii
+npm run build
+npm test
+```
+
+Use a clean game checkout. The importer checks the three Midnight_Classic
+recordings against their SHA-256 digests and the bundle that uses them.
+It rejects missing, altered or extra assets. Review the hashed JavaScript,
+CSS, MP3s, launch page and Three.js and DejaVu notices in `play/ascii-night/`
+together. Update the revision above with each release. Check Begin, the
+character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=brook&seed=39`.
 
 ## Common edits
 

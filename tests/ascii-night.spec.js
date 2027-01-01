@@ -28,6 +28,11 @@ test('ASCII Night loads only after Play, then starts from the sunset', async ({ 
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /Take lantern/ }).click();
   await expect(page.getByRole('button', { name: /Hang up lantern/ })).toBeVisible({ timeout: 15000 });
+  const lantern = page.getByRole('button', { name: /Lantern/i, pressed: true });
+  await lantern.click();
+  await expect(page.getByRole('button', { name: /Lantern/i, pressed: false })).toBeVisible();
+  await page.keyboard.press('f');
+  await expect(lantern).toBeVisible();
   await page.getByRole('button', { name: 'Rotate camera left' }).click();
   await page.getByRole('button', { name: 'Rotate camera right' }).click();
   await page.keyboard.press('Escape');
@@ -139,7 +144,13 @@ test('a phone can follow a tap from the tunnel to the map without a compass', as
     await page.touchscreen.tap(206, 312);
     await expect(page.getByRole('heading', { name: 'Field map' })).toBeVisible({ timeout: 18000 });
     await page.getByRole('button', { name: /Close/ }).tap();
-    await expect(page.getByRole('img', { name: /Field map of this area/ })).toBeVisible();
+    const paper = page.getByRole('img', { name: /Field map of this area/ });
+    await expect(paper).toBeVisible();
+    await page.getByRole('button', { name: 'Expand field map' }).tap();
+    const chart = page.getByRole('dialog', { name: 'Field map' });
+    await expect(chart).toContainText('Find the compass');
+    await chart.getByRole('button', { name: 'Resume' }).tap();
+    await expect(paper).toBeVisible();
   } finally {
     await page.close();
   }

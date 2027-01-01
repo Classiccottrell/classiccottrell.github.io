@@ -214,6 +214,17 @@ character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=b
   still and one WebP sheet. It never loads the renderer. The editor link
   carries the chosen melt position, shadow and camera. The still and its
   original link also work with JavaScript disabled.
+
+  To check a new release against the portfolio, build the Forma editor
+  too. Run `node scripts/water-study.mjs --check-editor ../forma/app/dist`
+  from the site checkout. The check reads each of the 42 links from the
+  local site and opens it in a fresh browser context. It downloads a
+  640 × 400 PNG through the real Export panel, rebuilds both WebPs in memory
+  and compares them byte for byte with the files here. It supports both the
+  root and `/forma/` builds and makes no requests to the live sites.
+  Use the same Chromium and Sharp versions for both passes. If the bytes
+  differ, check the camera, floor shadow and actual images before replacing
+  anything. This optional check takes several minutes with software rendering.
 - **The Terry exploded view:** the seven sheets are inline SVG in `scripts/lib/lab.mjs`;
   `assets/js/site.js` ("the lab") lifts the sheet for the step being read. The plate for
   its case study is a screenshot composed into `source/work/terry-home-lab.png`; redo it

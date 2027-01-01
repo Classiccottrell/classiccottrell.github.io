@@ -28,11 +28,13 @@ test('ASCII Night loads only after Play, then starts from the sunset', async ({ 
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /Take lantern/ }).click();
   await expect(page.getByRole('button', { name: /Hang up lantern/ })).toBeVisible({ timeout: 15000 });
-  const lantern = page.getByRole('button', { name: /Lantern/i, pressed: true });
+  const controls = page.getByRole('navigation', { name: 'Game controls' });
+  const lantern = controls.getByRole('button', { name: /Lantern/ });
+  await expect(lantern).toHaveAttribute('aria-pressed', 'true');
   await lantern.click();
-  await expect(page.getByRole('button', { name: /Lantern/i, pressed: false })).toBeVisible();
+  await expect(lantern).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('f');
-  await expect(lantern).toBeVisible();
+  await expect(lantern).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Rotate camera left' }).click();
   await page.getByRole('button', { name: 'Rotate camera right' }).click();
   await page.keyboard.press('Escape');

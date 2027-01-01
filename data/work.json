@@ -264,7 +264,7 @@
           },
           {
             "lead": "Leave room for words.",
-            "text": "Choose Try a layout to keep the angle you found. Type a headline and switch from a wide screen to a phone. You can save the page with the words in place or take just the drawing."
+            "text": "“Try a layout” keeps the angle you chose. In Bias Cut, I set the title beside the gold folds on a wide screen and below them on a phone. Both views live in one HTML file."
           },
           {
             "lead": "Follow the current.",
@@ -276,8 +276,15 @@
           }
         ],
         "cta": {
-          "href": "https://classiccottrell.github.io/linefield/",
-          "label": "Explore the gallery"
+          "href": "https://classiccottrell.github.io/linefield/layout/?piece=grain-mask&preset=neon&format=wide#font=mixed&headline=Cut+to%0Ashape&spot=6&scale=145&position=20%2C-10&spin=-9%2C0&angle=341&frames=1&include=1&squareFrame=spot%3D8%26scale%3D110%26position%3D-12%252C-14%26spin%3D9%252C-5%26angle%3D336&phoneFrame=spot%3D8%26scale%3D140%26position%3D1%252C-15%26spin%3D13%252C-8%26angle%3D334",
+          "label": "Edit Cut to shape"
+        },
+        "image": {
+          "src": "/assets/img/work/linefield-layout.webp",
+          "width": 1360,
+          "height": 654,
+          "alt": "A fan of gold particles with the words Cut to shape at the lower left on a wide page and below the folds on a phone.",
+          "caption": "Cut to shape, set in Bias Cut. At 640 × 800 a fold brushed the title 13 seconds in. I moved the drawing up 40 pixels in the phone layout."
         },
         "intro": "I wanted a background I could keep. Each HTML export puts the drawing, the code that moves it and the settings I chose into one file. The drawings on this page run from those same exports."
       },

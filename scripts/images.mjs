@@ -119,6 +119,7 @@ await drawing('kurtz', '#000000');
 await drawing('travis', '#FFFFFF');
 await drawing('coach', '#FFFFFF');
 await plate('linefield', 'webp');
+await plate('linefield-layout', 'png', { quality: 91 });
 await plate('ascii-night', 'png', { quality: 84 });
 await plate('ascii-clearing', 'png', { width: 1370, lossless: true });
 await plate('linefield-home', 'png', { quality: 72 });

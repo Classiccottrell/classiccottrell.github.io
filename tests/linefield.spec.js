@@ -180,6 +180,30 @@ test('without JavaScript all nine editor links and annotated gallery remain avai
   await page.close();
 });
 
+test('the captioned example opens the wide, square and phone views of one layout', async ({ page }) => {
+  await page.goto(path);
+  const target = await page.getByRole('link', { name: 'Edit Cut to shape' }).getAttribute('href');
+  const url = new URL(target);
+  expect(url.origin + url.pathname).toBe('https://classiccottrell.github.io/linefield/layout/');
+  expect(url.searchParams.get('piece')).toBe('grain-mask');
+  expect(url.searchParams.get('preset')).toBe('neon');
+  expect(url.searchParams.has('headline')).toBe(false);
+  const setup = new URLSearchParams(url.hash.slice(1));
+  expect(setup.get('headline')).toBe('Cut to\nshape');
+  expect(setup.get('include')).toBe('1');
+  expect(setup.get('frames')).toBe('1');
+  const sizes = [setup, new URLSearchParams(setup.get('squareFrame')), new URLSearchParams(setup.get('phoneFrame'))];
+  expect(sizes.map(view => view.get('spot'))).toEqual(['6', '8', '8']);
+  expect(sizes.map(view => view.get('spin'))).toEqual(['-9,0', '9,-5', '13,-8']);
+  expect(sizes.map(view => view.get('position'))).toEqual(['20,-10', '-12,-14', '1,-15']);
+  expect(sizes.map(view => view.get('angle'))).toEqual(['341', '336', '334']);
+  expect(sizes.map(view => view.get('scale'))).toEqual(['145', '110', '140']);
+  const plate = page.locator('img[src*="linefield-layout.webp"]');
+  await plate.scrollIntoViewIfNeeded();
+  await expect(plate).toBeVisible();
+  await expect.poll(() => plate.evaluate(img => [img.naturalWidth, img.naturalHeight])).toEqual([1360, 654]);
+});
+
 test('a missing preview falls back to the editor links', async ({ page }) => {
   await page.route('**/assets/linefield/veil-current.html*', route => route.fulfill({ status: 404, body: 'Missing' }));
   const band = await openStudy(page);

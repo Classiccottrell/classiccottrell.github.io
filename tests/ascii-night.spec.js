@@ -28,6 +28,13 @@ test('ASCII Night loads only after Play, then starts from the sunset', async ({ 
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /Take lantern/ }).click();
   await expect(page.getByRole('button', { name: /Hang up lantern/ })).toBeVisible({ timeout: 15000 });
+  const controls = page.getByRole('navigation', { name: 'Game controls' });
+  const lantern = controls.getByRole('button', { name: /Lantern/ });
+  await expect(lantern).toHaveAttribute('aria-pressed', 'true');
+  await lantern.click();
+  await expect(lantern).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('f');
+  await expect(lantern).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Rotate camera left' }).click();
   await page.getByRole('button', { name: 'Rotate camera right' }).click();
   await page.keyboard.press('Escape');
@@ -121,4 +128,32 @@ test('the published game carries a chosen outfit and three playable recordings i
   await button('Music').click();
   await expect(button(/^Volume/)).toContainText('Loud');
   expect(errors).toEqual([]);
+});
+
+test('a phone can follow a tap from the tunnel to the map without a compass', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({
+    baseURL, viewport: { width: 393, height: 660 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(game + '?walk=tunnel');
+    const menu = page.getByRole('button', { name: /Menu/ });
+    await expect(menu).toBeVisible({ timeout: 25000 });
+    // Fixed isometric views. Tap the hanging lamp at the fork, then the paper on the table.
+    await page.touchscreen.tap(301, 257);
+    await expect(page.getByRole('button', { name: 'Rotate camera left' })).toBeHidden({ timeout: 35000 });
+    await expect(menu).toBeVisible({ timeout: 15000 });
+    await page.touchscreen.tap(206, 312);
+    await expect(page.getByRole('heading', { name: 'Field map' })).toBeVisible({ timeout: 18000 });
+    await page.getByRole('button', { name: /Close/ }).tap();
+    const paper = page.getByRole('img', { name: /Field map of this area/ });
+    await expect(paper).toBeVisible();
+    await page.getByRole('button', { name: 'Expand field map' }).tap();
+    const chart = page.getByRole('dialog', { name: 'Field map' });
+    await expect(chart).toContainText('Find the compass');
+    await chart.getByRole('button', { name: 'Resume' }).tap();
+    await expect(paper).toBeVisible();
+  } finally {
+    await page.close();
+  }
 });

@@ -122,3 +122,25 @@ test('the published game carries a chosen outfit and three playable recordings i
   await expect(button(/^Volume/)).toContainText('Loud');
   expect(errors).toEqual([]);
 });
+
+test('a phone can follow a tap from the tunnel to the map without a compass', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({
+    baseURL, viewport: { width: 393, height: 660 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(game + '?walk=tunnel');
+    const menu = page.getByRole('button', { name: /Menu/ });
+    await expect(menu).toBeVisible({ timeout: 25000 });
+    // Fixed isometric views. Tap the hanging lamp at the fork, then the paper on the table.
+    await page.touchscreen.tap(301, 257);
+    await expect(page.getByRole('button', { name: 'Rotate camera left' })).toBeHidden({ timeout: 35000 });
+    await expect(menu).toBeVisible({ timeout: 15000 });
+    await page.touchscreen.tap(206, 312);
+    await expect(page.getByRole('heading', { name: 'Field map' })).toBeVisible({ timeout: 18000 });
+    await page.getByRole('button', { name: /Close/ }).tap();
+    await expect(page.getByRole('img', { name: /Field map of this area/ })).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});

@@ -11,7 +11,7 @@ const GROUPS = ['Products', 'Agents', 'Systems', 'Tools', 'Client work', 'Games'
 const takeOf = (ctx, id) => ctx.takes.find((t) => t.id === id);
 const live = (takes) => takes.filter((t) => !t.retired);
 // The hot takes band shows one linefield piece per take, in this order (take n gets piece n mod 5).
-const STAGE_ART = [
+export const STAGE_ART = [
   ['grain-field', 'Grain Field'], ['terminator', 'Terminator'], ['dark-nebula', 'Dark Nebula'], ['infall', 'Infall'], ['longwave', 'Longwave'],
 ];
 const drawingSrcset = (d) => `${d.image.replace('.webp', '-700.webp')} 700w, ${d.image} 1100w`;
@@ -67,7 +67,9 @@ export function home(ctx) {
 </section>
 
 <section class="band stage" aria-label="Hot takes" data-stage>
-  <div class="stage-art" aria-hidden="true">${linefield(STAGE_ART[0][0], `${STAGE_ART[0][1]}, a linefield piece, drifting beside the take`, 'on')}</div>
+  <div class="stage-art" aria-hidden="true">${STAGE_ART.map(([name, title], i) => i
+    ? h`<template data-later="${esc(name)}">${linefield(name, title)}</template>`
+    : linefield(name, title, 'on')).join('')}</div>
   <div class="wrap stage-in">
     <div>
       <p class="stage-n note"><span>Hot takes</span><span data-stage-n>${esc(first.id)}</span><span data-stage-heat>${heat(first.heat)}</span></p>

@@ -185,8 +185,11 @@ character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=b
   Below 860px it collapses to a Menu disclosure holding the same links; on the home page the full nav only shows from 1100px
   so it always sits on the slab, and the Menu button is used between.
 - **Hot-take pieces:** `STAGE_ART` in `scripts/lib/pages.mjs` lists the linefield pieces in the order the
-  takes use them (take n gets piece n mod 5). A new piece is a baked export from linefield's `downloads/`
-  copied into `source/linefield/` (the build bakes the reduced-motion hold in), then added to that list.
+  takes use them (take n gets piece n mod 5). Copy the HTML exported by Linefield into
+  `source/linefield/`. For Grain Field set Density to 1.8 before exporting.
+  Play and Pause apply to the rotation of the takes and the visible drawing.
+  The band loads each piece on first use. Scrolling away pauses it. An explicit pause
+  survives changes to the system motion preference.
 - **Refreshing the [linefield study](https://classiccottrell.ca/work/linefield/#scenery)** starts with the project entry in
   `data/work.json`. Update the summary, numbers, control audit and `live.studies` there.
   Each study has a title and three pieces with a slug, title and visual description.
@@ -194,8 +197,8 @@ character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=b
   the page is open. Link to a drawing with `?drawing=thunderhead#scenery`.
   The example on About this site reads the same entry. Copy each matching standalone
   HTML download into `source/linefield/`. These exports handle reduced motion and
-  pause themselves. The build passes them through unchanged so Play can still advance
-  time. The older decorative pieces keep their speed override.
+  pause themselves. The build copies every drawing unchanged so Play can advance
+  time even when the page starts with a still.
   The study loads one export at a time. Its Spin slider sets `rotY` and carries that
   angle to both the editor and Try a layout in `#spin=degrees,0`. Choose drawings
   with Spin and Tilt that start at zero on both axes.

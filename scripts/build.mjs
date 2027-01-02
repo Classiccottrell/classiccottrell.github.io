@@ -57,27 +57,20 @@ const outputs = new Map(); // repo path -> string | Buffer
 // Vendored files: copied from their sources so they can be updated in one place.
 const axeSrc = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
 if (existsSync(axeSrc)) outputs.set('assets/vendor/axe.min.js', readFileSync(axeSrc));
-// The case study uses unmodified exports with native reduced-motion handling.
-// Only the older decorative pieces need a speed override. Freezing speed on
-// an interactive piece would leave its explicit Play button ineffective.
-const scenes = new Set(ctx.work.flatMap(p => p.live?.studies.flatMap(group => group.pieces.map(s => `${s.slug}.html`)) || []));
-const TUNING = { 'grain-field.html': { density: 1.8 } };
-for (const name of readdirSync(path.join(ROOT, 'source/linefield')).filter((f) => f.endsWith('.html'))) {
-  const raw = read(`source/linefield/${name}`);
-  const marker = '<script>window.__LF_BAKED_VALUES__ = ';
-  const i = raw.indexOf(marker);
-  if (i < 0) fail(`source/linefield/${name} is not a baked linefield export`);
-  if (scenes.delete(name)) {
-    outputs.set(`assets/linefield/${name}`, raw);
-    continue;
+// Use the same self-contained players in Hot takes and the interactive study.
+const scenes = new Set(P.STAGE_ART.map(([slug]) => slug));
+for (const project of ctx.work) {
+  for (const study of project.live?.studies || []) {
+    for (const piece of study.pieces) scenes.add(piece.slug);
   }
-  const end = raw.indexOf('</script>', i);
-  const shim = `\nObject.assign(window.__LF_BAKED_VALUES__, ${JSON.stringify(TUNING[name] || {})});`
-    + "\nif(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){window.__LF_BAKED_VALUES__.speed=0;}";
-  outputs.set(`assets/linefield/${name}`, raw.slice(0, end) + shim + raw.slice(end));
 }
-
-if (scenes.size) fail(`Missing linefield exports in source/linefield/: ${[...scenes].join(', ')}`);
+for (const slug of scenes) {
+  const raw = read(`source/linefield/${slug}.html`);
+  if (!raw.includes('window.__LF_BAKED_VALUES__ = ') || !raw.includes('linefield:pause') || !raw.includes('linefield:play')) {
+    fail(`source/linefield/${slug}.html needs a Linefield export with playback controls`);
+  }
+  outputs.set(`assets/linefield/${slug}.html`, raw);
+}
 
 // Every /assets/ reference in a page carries a ?v= content hash, as
 // netlify.toml promises: /assets/* is served immutable for a year, so an image

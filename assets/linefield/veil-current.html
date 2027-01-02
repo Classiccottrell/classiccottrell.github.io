@@ -6,14 +6,10 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0d; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  .lf-export-row { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 9999; }
-  .lf-export-row button { background: #222; color: #eee; border: 1px solid #444; border-radius: 4px;
-    padding: 4px 8px; font: 11px -apple-system, sans-serif; cursor: pointer; }
 </style>
 </head>
 <body>
 <main><canvas id="canvas" aria-label="A luminous fold hangs in the dark. A change in the wind sends a ripple through its filaments." width="1280" height="800"></canvas></main>
-
 
 
 
@@ -126,23 +122,6 @@ function frameOffset(values, width, height) {
   };
 }
 
-// The two renderers with precomputed pixel buffers can show the current
-// frame under the pointer while they prepare the newly exposed area.
-function isReframing(canvas) {
-  return canvas.hasAttribute('data-lf-moving');
-}
-
-function presentFrame(ctx, image, values, origin) {
-  const target = frameOffset(values, image.width, image.height);
-  const dx = Math.round(target.dx - origin.dx), dy = Math.round(target.dy - origin.dy);
-  if (dx || dy) {
-    ctx.fillStyle = values.invert ? '#f2f2f4' : '#0a0a0d';
-    ctx.fillRect(0, 0, image.width, image.height);
-  }
-  ctx.putImageData(image, dx, dy);
-  return { dx, dy };
-}
-
 
 
 // --- inlined: ../../shared/turn.js ---
@@ -204,14 +183,6 @@ function hslToRgb(h, s, l) {
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
 
-function hueShift(h, degrees) {
-  return ((h + degrees) % 360 + 360) % 360;
-}
-
-function invertRgb(r, g, b) {
-  return [255 - r, 255 - g, 255 - b];
-}
-
 // The shared 0-1 ramp position -> {h, s} for a piece's two-stop palette.
 // Solid mode ignores `f` and always returns stop A; gradient mode lerps hue
 // between the two stops exactly as every piece's own per-element interpolation
@@ -230,7 +201,6 @@ function paletteHsl(values, f) {
 // --- inlined: ../../shared/linework.js ---
 // Canvas pen for pieces drawn in a 1,000-unit field. The same geometry is
 // replayed for the viewport, high-resolution prints and editable vectors.
-
 
 
 
@@ -349,28 +319,9 @@ function createLinework({ pieceId, defaults, presets, extraControls, draw, perio
   addEventListener('resize', resize);
   resize();
   loop.start();
-
-  if (baked) return;
-  for (const factor of [2, 4]) {
-    document.getElementById('btn-png-' + factor + 'x').onclick = () => {
-      const print = document.createElement('canvas');
-      print.width = canvas.width * factor;
-      print.height = canvas.height * factor;
-      render(print, factor);
-      exportPng(print);
-    };
-  }
-  document.getElementById('btn-svg').onclick = () => {
-    const vectors = { paths: [], circles: [], strokes: [], width: canvas.width, height: canvas.height };
-    render(canvas, 1, vectors);
-    exportSvg(vectors.paths, vectors);
-  };
-  document.getElementById('btn-baked').onclick = () => {
-    bakeHtml({ sourceHtml: document.documentElement.outerHTML, values: v }).catch(console.error);
-  };
-  document.getElementById('btn-source').onclick = () => exportSource().catch(console.error);
-  document.getElementById('btn-prompt').onclick = () => describeForAI({ pieceName: pieceId, values: v });
+  if (!baked) bindLinework({ canvas, render, pieceId, values: v });
 }
+
 
 
 // --- piece script ---

@@ -6,14 +6,10 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0d; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  .lf-export-row { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 9999; }
-  .lf-export-row button { background: #222; color: #eee; border: 1px solid #444; border-radius: 4px;
-    padding: 4px 8px; font: 11px -apple-system, sans-serif; cursor: pointer; }
 </style>
 </head>
 <body>
 <main><canvas id="canvas" aria-label="Light moves across a single folded sheet. Three tapered cuts open through the grain." width="1280" height="800"></canvas></main>
-
 
 
 
@@ -126,23 +122,6 @@ function frameOffset(values, width, height) {
   };
 }
 
-// The two renderers with precomputed pixel buffers can show the current
-// frame under the pointer while they prepare the newly exposed area.
-function isReframing(canvas) {
-  return canvas.hasAttribute('data-lf-moving');
-}
-
-function presentFrame(ctx, image, values, origin) {
-  const target = frameOffset(values, image.width, image.height);
-  const dx = Math.round(target.dx - origin.dx), dy = Math.round(target.dy - origin.dy);
-  if (dx || dy) {
-    ctx.fillStyle = values.invert ? '#f2f2f4' : '#0a0a0d';
-    ctx.fillRect(0, 0, image.width, image.height);
-  }
-  ctx.putImageData(image, dx, dy);
-  return { dx, dy };
-}
-
 
 
 // --- inlined: ../../shared/turn.js ---
@@ -204,14 +183,6 @@ function hslToRgb(h, s, l) {
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
 
-function hueShift(h, degrees) {
-  return ((h + degrees) % 360 + 360) % 360;
-}
-
-function invertRgb(r, g, b) {
-  return [255 - r, 255 - g, 255 - b];
-}
-
 // The shared 0-1 ramp position -> {h, s} for a piece's two-stop palette.
 // Solid mode ignores `f` and always returns stop A; gradient mode lerps hue
 // between the two stops exactly as every piece's own per-element interpolation
@@ -230,7 +201,6 @@ function paletteHsl(values, f) {
 // --- inlined: ../../shared/stipple.js ---
 // A cloud of fixed, seeded marks. Each piece supplies the motion in model
 // space. Exposure adds in screen space before the two inks are mixed.
-
 
 
 
@@ -383,39 +353,9 @@ function createStipple({ pieceId, title, defaults, presets, extraControls, perio
     render(canvas);
   } });
   loop.start();
-  if (baked) return;
-
-  // A public title can differ from the stable URL and saved-settings key.
-  const label = document.querySelector('.lf-work');
-  if (title && label) label.textContent = title;
-  for (const factor of [2, 4]) {
-    document.getElementById('btn-png-' + factor + 'x').onclick = () => {
-      const print = document.createElement('canvas');
-      print.width = canvas.width * factor;
-      print.height = canvas.height * factor;
-      render(print, factor);
-      exportPng(print);
-    };
-  }
-  document.getElementById('btn-svg').onclick = () => {
-    // A seeded reservoir keeps an unbiased, editable sample of the view,
-    // including the last layer. The PNG retains the full exposure.
-    const circles = [], capacity = 24000, random = grainRandom(18);
-    const { width, height } = canvas;
-    let seen = 0;
-    expose(1, (cx, cy, light, size) => {
-      if (cx < 0 || cy < 0 || cx >= width || cy >= height) return;
-      const i = ++seen <= capacity ? seen - 1 : Math.floor(random() * seen);
-      if (i < capacity) circles[i] = { cx, cy, opacity: Math.min(1, light), r: size / 2 };
-    });
-    exportSvg([], { width, height, circles });
-  };
-  document.getElementById('btn-baked').onclick = () => {
-    bakeHtml({ sourceHtml: document.documentElement.outerHTML, values: v }).catch(console.error);
-  };
-  document.getElementById('btn-source').onclick = () => exportSource().catch(console.error);
-  document.getElementById('btn-prompt').onclick = () => describeForAI({ pieceName: title || pieceId, values: v });
+  if (!baked) bindStipple({ canvas, render, expose, pieceId, title, values: v });
 }
+
 
 
 // --- piece script ---

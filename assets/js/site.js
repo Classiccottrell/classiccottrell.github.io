@@ -355,60 +355,64 @@
     });
   });
 
-  // ------------------------------------------------------------ linefield pieces: still off screen, under reduced motion and when not the one showing
-  function artFrame(frame) {
-    var visible = false, loaded = false, pool = frame.closest('.stage-art');
-    var desc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
-    var sync = frame._sync = function () {
-      var d; try { d = frame.contentDocument; } catch (e) { return; }
-      if (!d || !loaded) return;
-      var force = !visible || reduce.matches || (pool && !frame.classList.contains('on'));
-      try {
-        Object.defineProperty(d, 'hidden', { configurable: true, get: function () { return force || (desc ? desc.get.call(d) : false); } });
-        d.dispatchEvent(new Event('visibilitychange'));
-      } catch (e) {}
-    };
-    frame.addEventListener('load', function () { loaded = true; setTimeout(sync, reduce.matches ? 400 : 0); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }).observe(frame);
-    else visible = true;
-  }
-  $$('.band-art').forEach(artFrame);
-
   // ------------------------------------------------------------ hot takes, one at a time
   var stage = $('[data-stage]'), data = $('#takes-data');
   if (stage && data) {
     var takes = JSON.parse(data.textContent), idx = 0, timer = 0, playing = !reduce.matches, hold = false;
     var sN = $('[data-stage-n]', stage), sText = $('[data-stage-text]', stage), sSrc = $('[data-stage-src]', stage), sHeat = $('[data-stage-heat]', stage), sPlay = $('[data-stage-play]', stage), sCap = $('[data-stage-cap]', stage);
-    // One linefield piece per take, on the right: the one showing runs, the rest wait, and each loads only once the band has been seen.
-    var art = $('.stage-art', stage), seen = false;
-    var frameFor = function (name) {
-      var f = $('[data-piece="' + name + '"]', art);
-      if (!f) {
-        f = document.createElement('iframe'); f.className = 'band-art'; f.setAttribute('data-piece', name);
-        f.src = '/assets/linefield/' + name + '.html'; f.title = name + ', a linefield piece, drifting beside the take';
-        f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); art.appendChild(f); artFrame(f);
-      }
-      return f;
+    // The exported drawing owns its clock. Load the current piece when
+    // the band comes into view and retain earlier frames for a return.
+    var art = $('.stage-art', stage), visible = !('IntersectionObserver' in window), pausedByUser = false;
+    var syncDrawing = function (frame) {
+      var view = frame.contentWindow;
+      if (!view || !view.__LF_BAKED_VALUES__) return;
+      var run = playing && visible && frame.classList.contains('on');
+      view.dispatchEvent(new view.Event(run ? 'linefield:play' : 'linefield:pause'));
     };
     var paintArt = function () {
-      if (!art || !seen) return;
-      var on = frameFor(takes[idx].art); frameFor(takes[(idx + 1) % takes.length].art);
-      $$('.band-art', art).forEach(function (f) { f.classList.toggle('on', f === on); if (f._sync) f._sync(); });
+      var name = takes[idx].art;
+      var on = $('[data-piece="' + name + '"]', art);
+      if (!on && visible) {
+        // The build gives every template the same versioned URL as the first frame.
+        var next = $('template[data-later="' + name + '"]', art);
+        on = next.content.firstElementChild;
+        next.replaceWith(on);
+      }
+      $$('.band-art', art).forEach(function (f) {
+        f.classList.toggle('on', f === on);
+        syncDrawing(f);
+      });
     };
-    if (art && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; paintArt(); } }).observe(stage);
-    }
+    art.addEventListener('load', function (e) { syncDrawing(e.target); }, true);
     var show = function (i) {
       idx = (i + takes.length) % takes.length; var t = takes[idx];
       paintArt();
       sN.textContent = t.id; if (sCap) sCap.textContent = 'Behind it: ' + t.piece + ', from linefield'; sText.textContent = t.text; sText.href = t.href; sSrc.textContent = t.src;
       sHeat.innerHTML = '<span class="heat" role="img" aria-label="Heat ' + t.heat + ' of 3">' + [1, 2, 3].map(function (n) { return '<i' + (n <= t.heat ? ' class="f"' : '') + '></i>'; }).join('') + '</span>';
     };
-    var schedule = function () { clearTimeout(timer); if (playing && !hold) timer = setTimeout(function () { show(idx + 1); schedule(); }, 7000); };
-    var paintPlay = function () { sPlay.textContent = playing ? 'Pause' : 'Play'; };
+    var schedule = function () {
+      clearTimeout(timer);
+      if (playing && visible && !hold && !document.hidden) timer = setTimeout(function () { show(idx + 1); schedule(); }, 7000);
+    };
+    var syncStage = function () {
+      sPlay.textContent = playing ? 'Pause' : 'Play';
+      paintArt();
+      schedule();
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        syncStage();
+      }).observe(art);
+    }
+    document.addEventListener('visibilitychange', schedule);
+    reduce.addEventListener('change', function () {
+      playing = !pausedByUser && !reduce.matches;
+      requestAnimationFrame(syncStage);
+    });
     $('[data-stage-prev]', stage).addEventListener('click', function () { show(idx - 1); schedule(); });
     $('[data-stage-next]', stage).addEventListener('click', function () { show(idx + 1); schedule(); });
-    sPlay.addEventListener('click', function () { playing = !playing; paintPlay(); schedule(); });
+    sPlay.addEventListener('click', function () { playing = !playing; pausedByUser = !playing; syncStage(); });
     stage.addEventListener('mouseenter', function () { hold = true; clearTimeout(timer); });
     stage.addEventListener('mouseleave', function () { hold = false; schedule(); });
     stage.addEventListener('focusin', function () { hold = true; clearTimeout(timer); });
@@ -423,7 +427,7 @@
       if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) { show(idx + (dx < 0 ? 1 : -1)); schedule(); }
     });
     stage.addEventListener('pointercancel', function () { sx = null; });
-    paintPlay(); schedule();
+    syncStage();
   }
 
   // ------------------------------------------------------------ the form on Work with me

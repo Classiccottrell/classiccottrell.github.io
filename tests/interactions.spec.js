@@ -118,13 +118,50 @@ test('typing terry brings Terry', async ({ page }) => {
   await expect(page.locator('.terry-pop')).toHaveClass(/on/);
 });
 
-test('linefield runs in its band and holds still off screen', async ({ page }) => {
+// Sample the drawing itself. The parent still gets animation frames while
+// an offscreen or paused iframe can stop requesting them entirely.
+function artMoves(frame) {
+  return frame.evaluate(async f => {
+    const c = f.contentDocument.querySelector('canvas');
+    if (!c || !c.width || !c.height) return null;
+    const pixels = () => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const before = pixels();
+    if (!before.some((value, i) => i % 4 === 0 && value > 32)) return null;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return pixels().some((value, i) => value !== before[i]);
+  });
+}
+
+test('the active drawing runs in view, stops offscreen and resumes', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.stage').scrollIntoViewIfNeeded();
-  const frame = page.frameLocator('.stage .band-art.on');
-  await expect(frame.locator('canvas')).toBeAttached();
+  const stage = page.locator('.stage');
+  await stage.scrollIntoViewIfNeeded();
+  await stage.hover();
+  const drawing = stage.locator('.band-art.on');
+  await expect.poll(() => artMoves(drawing)).toBe(true);
+  await expect(stage.locator('.band-art')).toHaveCount(1);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(() => page.locator('.stage .band-art.on').evaluate((f) => f.contentDocument.hidden)).toBe(true);
+  await expect.poll(() => artMoves(drawing)).toBe(false);
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(() => artMoves(drawing)).toBe(true);
+});
+
+test('Hot takes starts still with reduced motion and respects an explicit pause', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const stage = page.locator('.stage');
+  const drawing = stage.locator('.band-art.on');
+  const playback = stage.locator('[data-stage-play]');
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(() => artMoves(drawing)).toBe(false);
+  await playback.click();
+  await expect.poll(() => artMoves(drawing)).toBe(true);
+  await playback.click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(playback).toHaveText('Play');
+  await expect.poll(() => artMoves(drawing)).toBe(false);
+  await playback.click();
+  await expect.poll(() => artMoves(drawing)).toBe(true);
 });
 
 test('selected work: configured featured cards open their case studies in the same tab', async ({ page }) => {
@@ -241,8 +278,10 @@ test('each hot take brings its own linefield piece, one running at a time', asyn
   await expect(on).toHaveAttribute('data-piece', 'terminator');
   await stage.locator('[data-stage-next]').click();
   await expect(on).toHaveAttribute('data-piece', 'dark-nebula');
+  await expect(on).toHaveAttribute('src', /^\/assets\/linefield\/dark-nebula\.html\?v=[a-f0-9]{10}$/);
   await expect(stage.locator('.stage-art .band-art.on')).toHaveCount(1);
-  await expect.poll(() => stage.locator('.stage-art .band-art:not(.on)').evaluateAll((fs) => fs.every((f) => f.contentDocument.hidden === true))).toBe(true);
+  await expect.poll(() => artMoves(stage.locator('[data-piece="grain-field"]'))).toBe(false);
+  await expect.poll(() => artMoves(on)).toBe(true);
 });
 
 test('take it apart: the button reaches 100% on a phone with reduced motion, and back to the start', async ({ page }) => {

@@ -107,7 +107,7 @@
     "kind": "Generative art",
     "group": "Products",
     "featured": true,
-    "summary": "45 generative drawings you can spin, tune and take home.",
+    "summary": "51 generative drawings you can spin, tune and take home.",
     "standfirst": "A collection of moving line drawings for the web. Find your angle and take the animation home as a single HTML file.",
     "take": "T-02",
     "year": 2026,
@@ -118,9 +118,9 @@
     },
     "stack": "Canvas 2D, no dependencies",
     "numbers": [
-      "45 pieces",
-      "11 collections",
-      "225 presets"
+      "51 pieces",
+      "12 collections",
+      "255 presets"
     ],
     "links": [
       {
@@ -130,6 +130,10 @@
       {
         "label": "Scenery",
         "url": "https://classiccottrell.github.io/linefield/?collection=scenery"
+      },
+      {
+        "label": "Try Wake",
+        "url": "https://classiccottrell.github.io/linefield/interactions/wake/?field=funnel"
       },
       {
         "label": "Source",
@@ -146,22 +150,22 @@
       "src": "/assets/img/work/linefield.webp",
       "width": 1360,
       "height": 1340,
-      "alt": "The linefield gallery with Folded Distance above the collection filters. Six drawings below show a curtain of light, a reflection, a jellyfish, an aqueduct, a seed head and a manta ray.",
-      "caption": "Folded Distance in the gallery, with six more drawings below.",
+      "alt": "Folded Distance above the Linefield gallery. The next six drawings show a curtain of light, a reflection on water, a rain cloud, a jellyfish, an aqueduct and a seed head.",
+      "caption": "Folded Distance above the first six drawings, with Thunderhead on the right.",
       "callouts": [
         {
-          "x": 59,
+          "x": 55.3,
           "y": 37.1,
           "text": "Spin the landscape in place. Switch to Move to leave room for type."
         },
         {
-          "x": 33,
+          "x": 41.4,
           "y": 30.9,
-          "text": "Open the editor or download the animation. Both keep the angle you chose."
+          "text": "Choose Try a layout to set a headline. Compare a wide frame, a square and a phone."
         },
         {
           "x": 87.5,
-          "y": 48.6,
+          "y": 46.3,
           "text": "Filter by collection, search by subject or save a shortlist on this device."
         }
       ]
@@ -169,22 +173,66 @@
     "pullQuote": "So the checks are scripts now instead of opinions.",
     "live": {
       "kind": "linefield",
-      "collection": "Scenery",
-      "pieces": [
+      "studies": [
         {
-          "slug": "folded-distance",
-          "title": "Folded Distance",
-          "description": "Fine lines trace a valley. One ridge rises and hides the slopes behind it."
+          "title": "Scenery",
+          "pieces": [
+            {
+              "slug": "folded-distance",
+              "title": "Folded Distance",
+              "description": "Fine lines trace a valley. One ridge rises and hides the slopes behind it."
+            },
+            {
+              "slug": "veil-current",
+              "title": "Veil Current",
+              "description": "A ripple travels through a curtain of hanging light."
+            },
+            {
+              "slug": "salt-meridian",
+              "title": "Salt Meridian",
+              "description": "A circle meets the horizon. Broken lines stretch its reflection across the water."
+            }
+          ]
         },
         {
-          "slug": "veil-current",
-          "title": "Veil Current",
-          "description": "A ripple travels through a curtain of hanging light."
+          "title": "Grain",
+          "pieces": [
+            {
+              "slug": "thunderhead",
+              "title": "Thunderhead",
+              "description": "A tower of cloud gathers over thin curtains of rain. Light wells up inside the cloud and fades into the anvil."
+            },
+            {
+              "slug": "fog-bank",
+              "title": "Fog Bank",
+              "description": "Mist spills through a saddle in the rock. A crosswind pulls the falling streams apart."
+            },
+            {
+              "slug": "grain-mask",
+              "title": "Bias Cut",
+              "description": "Three tapered cuts open through a sheet of grain. Light slides along the crease as the paper bows."
+            }
+          ]
         },
         {
-          "slug": "salt-meridian",
-          "title": "Salt Meridian",
-          "description": "A circle meets the horizon. Broken lines stretch its reflection across the water."
+          "title": "Deep Sea",
+          "pieces": [
+            {
+              "slug": "vent-plume",
+              "title": "Vent Plume",
+              "description": "A bright vent sends mineral traces up from the seabed. A crosscurrent rolls them into a loose spiral."
+            },
+            {
+              "slug": "marine-snow",
+              "title": "Marine Snow",
+              "description": "A shaft of light moves beneath the rippling surface. Sinking flecks flare briefly as they cross it."
+            },
+            {
+              "slug": "siphonophore",
+              "title": "Siphonophore",
+              "description": "A pulse travels down a chain of transparent bells. Fine threads unfurl below the last bend."
+            }
+          ]
         }
       ]
     },
@@ -204,32 +252,47 @@
         "items": [
           {
             "lead": "Pick a subject.",
-            "text": "A ridge hides a valley in Folded Distance. Light folds over itself in Veil Current. A reflection breaks apart in Salt Meridian. Each is a way of suggesting a landscape with lines."
+            "text": "Start with a valley in Scenery, a cloud in Weather or a shaft of light in Deep Sea. I’m looking for a clear stretch of sky or water where I can set a headline."
           },
           {
-            "lead": "Try the same gesture somewhere else.",
-            "text": "In Deep Sea, turn Manta Crossing until the wings nearly disappear. Look down the stairwell of Spiral Court in Architecture, or into the petals of Night Bloom in Botanicals. Space has grown to nine pieces, including a flyby in Borrowed Velocity and a descent into a canyon in Rift Survey."
+            "lead": "Turn the drawing.",
+            "text": "Turn Thunderhead until you can see through the rain. In Bias Cut, narrow the slits and turn the sheet edge on. Spin Siphonophore to see the separate bells that make up the colony."
           },
           {
-            "lead": "Find the angle.",
-            "text": "You can spin and tilt 23 drawings. Signal Sphere turns about a fixed pole. The other 21 rotate flat on the page. The gallery keeps one drawing in motion at a time, with stills for the rest."
+            "lead": "Check the axes.",
+            "text": "You can spin and tilt 29 drawings. Signal Sphere turns about a fixed pole. The other 21 rotate flat on the page. The gallery keeps one drawing in motion at a time, with stills for the rest."
+          },
+          {
+            "lead": "Leave room for words.",
+            "text": "“Try a layout” keeps the angle you chose. In Bias Cut, I set the title beside the gold folds on a wide screen and below them on a phone. Both views live in one HTML file."
+          },
+          {
+            "lead": "Follow the current.",
+            "text": "In Wake, draw the same stroke across Funnel and Grain Field. One trail bends into the opening. The other slips around the circle. You can download either drawing with its trail."
           },
           {
             "lead": "Keep the result.",
-            "text": "Each piece has five presets and its own controls. Tune the drawing and download the animation, save the frame as a 2× or 4× PNG, or take the paths into an SVG editor. I use PNG when I need the glow and grain."
+            "text": "Each piece has five presets and its own controls. Save the animation as HTML, print a 2× or 4× PNG, or take the paths into an SVG editor. I use PNG when I need the glow and grain."
           }
         ],
         "cta": {
-          "href": "https://classiccottrell.github.io/linefield/",
-          "label": "Explore the gallery"
+          "href": "https://classiccottrell.github.io/linefield/layout/?piece=grain-mask&preset=neon&format=wide#font=mixed&headline=Cut+to%0Ashape&spot=6&scale=145&position=20%2C-10&spin=-9%2C0&angle=341&frames=1&include=1&squareFrame=spot%3D8%26scale%3D110%26position%3D-12%252C-14%26spin%3D9%252C-5%26angle%3D336&phoneFrame=spot%3D8%26scale%3D140%26position%3D1%252C-15%26spin%3D13%252C-8%26angle%3D334",
+          "label": "Edit Cut to shape"
         },
-        "intro": "I wanted a background I could keep. Each HTML export puts the drawing, the code that moves it and the settings I chose into one file. The landscapes on this page run from those same exports."
+        "image": {
+          "src": "/assets/img/work/linefield-layout.webp",
+          "width": 1360,
+          "height": 654,
+          "alt": "A fan of gold particles with the words Cut to shape at the lower left on a wide page and below the folds on a phone.",
+          "caption": "Cut to shape, set in Bias Cut. At 640 × 800 a fold brushed the title 13 seconds in. I moved the drawing up 40 pixels in the phone layout."
+        },
+        "intro": "I wanted a background I could keep. Each HTML export puts the drawing, the code that moves it and the settings I chose into one file. The drawings on this page run from those same exports."
       },
       {
         "heading": "What it actually took",
         "paragraphs": [
           "Twice I shipped a control that read its value, did the maths and changed nothing you could see. Both times it passed a human review. Then two exported drawings came out blank because a new module was missing from the files I bundled.",
-          "So the checks are scripts now instead of opinions. One drives all 824 controls across the collection and compares the pixels before and after each change. Another opens the exported drawings offline.",
+          "I wrote two tests to catch those mistakes. One drives all 946 controls across the collection and compares pixels. The other saves a print the instant I change a setting. It caught four drawings that were still printing the previous frame.",
           "There’s one check I still do by eye. Five pieces once passed every review on their own and looked like the same drawing when I put them together. Now I lay the whole set out side by side."
         ]
       },
@@ -258,43 +321,48 @@
       "mark": "live",
       "label": "Live, v1 in review"
     },
-    "stack": "Three.js · runs in the browser, no server",
+    "stack": "Three.js · CC WebGL · runs in the browser",
     "numbers": [
-      "30 shapes",
-      "21 materials",
-      "Solid, liquid or gas"
+      "34 shapes",
+      "22 materials",
+      "18 presets"
     ],
     "links": [
       {
         "label": "Open the editor",
-        "url": "https://classiccottrell.github.io/forma/editor/"
+        "url": "https://classiccottrell.github.io/forma/editor"
+      },
+      {
+        "label": "Into the Well",
+        "url": "https://classiccottrell.github.io/forma/scenes/into-the-well.html"
       },
       {
         "label": "Source",
         "url": "https://github.com/Classiccottrell/forma"
       }
     ],
+    "cardImage": "/source/work/forma-card.webp",
     "plate": {
       "src": "/assets/img/work/forma.webp",
       "width": 1360,
       "height": 900,
-      "alt": "Forma editor with a copper torus knot against a dark backdrop and the complete environment picker open, with Midnight selected.",
-      "caption": "Forma editor. Shape, material and light in one canvas.",
+      "alt": "Forma editor showing iridescent glass ribbons above a midnight blue floor, with the Export panel open to the three Linefield drawings.",
+      "caption": "Ribbon Knot in Optics. The Export panel shows the three finished scenes and the controls for making one of your own.",
       "callouts": [
         {
-          "x": 38,
-          "y": 52,
-          "text": "Shape, material and light in one canvas."
+          "x": 54.7,
+          "y": 29.5,
+          "text": "The light catches the rim of each plate in Ribbon Knot. Change the angle to see the colours travel around the bend."
         },
         {
-          "x": 83,
-          "y": 40,
-          "text": "Six environments. Midnight is selected."
+          "x": 73.7,
+          "y": 38.7,
+          "text": "Choose Flow Field, Grain Field or Funnel. Preview puts your object over the drawing."
         },
         {
-          "x": 96,
-          "y": 10.3,
-          "text": "One search box filters every picker."
+          "x": 92.1,
+          "y": 73.4,
+          "text": "Open a finished scene or use the arrow beside it to save both layers as one HTML file."
         }
       ]
     },
@@ -307,21 +375,21 @@
       {
         "paragraphs": [
           "A 3D shape on a transparent background is a small ask, and it should not need an account.",
-          "Forma is a shape playground that runs in the browser. Pick a shape, give it a material, set the light, and export a transparent PNG. The same composition can also become a live object on any page. Nothing uploads, and nothing needs a server.",
-          "Under the editor is a typed engine that treats shape, material, environment and effect as four separate choices that compose. That is why the same composition can leave as a PNG or as a snippet you paste into a page."
+          "Try a knot in Studio. Give it a glass surface and look for the stripes in the floor. They bend as you turn the knot. Change the glass to chrome and you can see the shape of the lights overhead.",
+          "I built Forma so I could try those changes on the same object, in the same light, without losing the camera angle. It runs in your browser. Your work stays on your device."
         ]
       },
       {
         "heading": "What it is",
-        "intro": "One canvas, four choices, and a way out:",
+        "intro": "Start with a preset or build a scene one choice at a time.",
         "items": [
           {
             "lead": "Shape, material, environment, effect.",
-            "text": "Thirty shapes, twenty-one materials, eleven environments and nine effects, plus presets to start from. A shape can also turn into matter: solid, liquid or gas, pulled apart by the pointer or by the page's scroll."
+            "text": "Pick from 34 shapes, 22 materials and 14 environments. Light the object, choose a camera angle and add a finish. A slider, the pointer or the page’s scroll can break it into particles."
           },
           {
             "lead": "Three ways out.",
-            "text": "A transparent PNG, a copyable embed that runs live on a page, or a standalone HTML file that opens from disk."
+            "text": "Save a transparent PNG. Copy code to use the hosted player on a page. Download HTML to keep the scene, lighting and textures together in one file."
           },
           {
             "lead": "Quiet controls.",
@@ -329,23 +397,26 @@
           },
           {
             "lead": "Free, and yours.",
-            "text": "MIT licensed, no signup, no server. Self-host it or fork it."
+            "text": "MIT licensed. No account required. Use the online editor or host your own copy."
           }
         ]
       },
       {
         "heading": "What it actually took",
         "paragraphs": [
-          "The hard part is invisible. Every time you switch a shape or a material, the engine has to hand the old one back to the GPU. Miss one and the tab slowly eats memory. So the test suite cycles compositions at least fifty times across a stratified sample of 360 shape, material and environment combinations, and checks that nothing is left behind.",
-          "The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering."
+          "Try switching from Studio to Softbox with the scene paused. In an earlier build the new light could finish loading and you’d still see the old reflection until you moved the camera. Now the editor draws one fresh frame as soon as the light arrives.",
+          "Each time you switch a shape or a material, the engine has to release the old one from GPU memory. The tests repeat those switches across 360 combinations of shape, material and lighting and check for leaks.",
+          "Another test told me the shadow was working because thousands of pixels changed when I switched it on. Then I looked under the chrome sphere in Courtyard. There was a red glow. The test now checks that the floor gets darker."
         ]
       },
       {
         "heading": "What the rework changed",
         "paragraphs": [
-          "The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.",
+          "The first version was a sphere and a dropdown. Some of the shapes that followed looked too much alike. Others were inside out. Only two environments gave the glass and metal something to reflect.",
+          "In [Water Study](/work/forma/#water), the two stripes across the floor give you a way to judge how much the water bends the light. Turn the shadow off halfway through the fall. Even with the stripes there, it’s harder to tell how far the drop is from the floor.",
           "Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.",
-          "The last stretch was delivery and finish. The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads only when it nears the screen, and the export menu carries the view you set. A pass for phones, keyboards and contrast followed, checked with axe-core against the live editor. The homepage and gallery are next, and they are getting their own redesign."
+          "A download could open offline with a different light. If it couldn’t reach the Softbox file, the renderer quietly made a substitute. Now the file travels with the scene. I check by comparing the pixels of the same chrome sphere on the site and offline.",
+          "Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still."
         ]
       }
     ]

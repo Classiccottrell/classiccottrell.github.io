@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linefield — fog bank</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0d; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<main><canvas id="canvas" aria-label="Fine mist pours over a high saddle, separates into streams and dissolves on the lee side." width="1280" height="800"></canvas></main>
+
+
+
+<script>window.__LF_BAKED_VALUES__ = {"rotY":0,"rotX":0,"scale":0.87,"offsetX":0,"offsetY":0,"speed":1,"stroke":1,"opacity":1,"saturation":0,"colorMode":"gradient","colorA":"#6bffdc","colorB":"#367fff","hue":166,"hueB":217,"invert":false,"glow":0,"angle":0,"motion":1,"phase":0,"density":0.92,"spill":0.66,"eddy":0.45};
+// --- inlined: ../../shared/anim.js ---
+// Clamp long frames after a tab switch or GC stall.
+const ANIM_DT_CLAMP_SECONDS = 0.1;
+
+// The visibility pause is independent of the viewer's choice. A hidden
+// tab must not silently restart a paused editor when it regains focus.
+function createLoop({ onFrame, speed = 1 }) {
+  const preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let paused = preference?.matches ?? false;
+  let held = false;
+  let running = false;
+  let lastTime = 0;
+  let elapsed = 0;
+  let rafId = null;
+  let currentSpeed = speed;
+
+  function cancel() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    lastTime = 0;
+  }
+  function queue() {
+    if (rafId !== null || !running || globalThis.document?.hidden) return;
+    rafId = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    rafId = null;
+    if (!running || globalThis.document?.hidden) return;
+    if (paused) {
+      // A slider or resize can request a frame at the frozen time. No
+      // animation frame remains scheduled while the viewer is idle.
+      onFrame(0, elapsed, true);
+      return;
+    }
+    const rawDt = lastTime ? (now - lastTime) / 1000 : 0;
+    const dt = Math.min(Math.max(rawDt, 0), ANIM_DT_CLAMP_SECONDS) * currentSpeed;
+    lastTime = now;
+    elapsed += dt;
+    onFrame(dt, elapsed, false);
+    queue();
+  }
+  function refresh() {
+    if (paused) queue();
+  }
+  function play() {
+    if (!paused) return;
+    paused = false;
+    lastTime = 0;
+    queue();
+  }
+  function pause() {
+    paused = true;
+    cancel();
+    // An eager Pause (before the first callback) still needs a picture.
+    if (!elapsed) queue();
+  }
+  // A pause from a person or a parent page lasts until that owner plays.
+  // An OS preference change must never restart a held canvas.
+  function hold() { held = true; pause(); }
+  function resume() { held = false; play(); }
+  function syncPreference() {
+    if (held) return;
+    if (preference.matches) {
+      pause();
+      refresh();
+    } else play();
+  }
+  function visibility() {
+    if (document.hidden) cancel();
+    else queue();
+  }
+  function listen(method) {
+    globalThis.document?.[method]('visibilitychange', visibility);
+    globalThis[method]?.('linefield:play', resume);
+    globalThis[method]?.('linefield:pause', hold);
+    globalThis[method]?.('linefield:change', refresh);
+    globalThis[method]?.('resize', refresh);
+    preference?.[method]('change', syncPreference);
+  }
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      listen('addEventListener');
+      queue();
+    },
+    stop() {
+      running = false;
+      cancel();
+      listen('removeEventListener');
+    },
+    setSpeed(n) { currentSpeed = n; },
+    get isRunning() { return running; },
+  };
+}
+
+
+// --- inlined: ../../shared/framing.js ---
+// Offsets belong to the composition, independently of the panel and the
+// style preset. Store percentages of the viewport so a bake can be resized.
+// Use the renderer's backing dimensions here (they can differ from CSS px).
+function frameOffset(values, width, height) {
+  return {
+    dx: width * (values.offsetX || 0) / 100,
+    dy: height * (values.offsetY || 0) / 100,
+  };
+}
+
+
+
+// --- inlined: ../../shared/turn.js ---
+// The stored pose is relative to the artist's starting view. Work in units
+// of the drawing, before its final scale, in-plane rotation and placement.
+// X points right, Y down and positive Z comes towards the viewer.
+function turnView(values) {
+  const yaw = (values.rotY || 0) * Math.PI / 180;
+  const pitch = (values.rotX || 0) * Math.PI / 180;
+  const active = !!(yaw || pitch);
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+  function point(x, y, z, px = 0, py = 0) {
+    if (!active) return [x, y];
+    const u = x - px, v = y - py;
+    return [px + c * u + s * z, py + cp * v + sp * (c * z - s * u)];
+  }
+
+  // For perspective lenses, rotate before the perspective division.
+  function space(x, y, z) {
+    const d = c * z - s * x;
+    return [c * x + s * z, cp * y + sp * d, cp * d - sp * y];
+  }
+
+  return { active, c, s, cp, sp, yaw, pitch, point, space };
+}
+
+
+// --- inlined: ../../shared/color.js ---
+// shared/color.js
+
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  s = Math.min(1, Math.max(0, s));
+  l = Math.min(1, Math.max(0, l));
+
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+
+  const r = hue2rgb(p, q, h + 1 / 3);
+  const g = hue2rgb(p, q, h);
+  const b = hue2rgb(p, q, h - 1 / 3);
+
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+// The shared 0-1 ramp position -> {h, s} for a piece's two-stop palette.
+// Solid mode ignores `f` and always returns stop A; gradient mode lerps hue
+// between the two stops exactly as every piece's own per-element interpolation
+// did before this control existed (`hue + (hueB - hue) * f`). `s` is always
+// the piece's single shared saturation control — colour stops never carry
+// their own saturation. `hue`/`hueB` are the exact, hidden numeric palette
+// values (see shared/controls.js); `colorA`/`colorB` are their hex *view*
+// only and are never read here.
+function paletteHsl(values, f) {
+  const s = values.saturation;
+  if (values.colorMode === 'solid') return { h: values.hue, s };
+  return { h: values.hue + (values.hueB - values.hue) * f, s };
+}
+
+
+// --- inlined: ../../shared/stipple.js ---
+// A cloud of fixed, seeded marks. Each piece supplies the motion in model
+// space. Exposure adds in screen space before the two inks are mixed.
+
+
+
+
+
+function grainRandom(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+// The first N marks must be representative at every density. Keep ranks
+// independent of the location on the surface and of the animation clock.
+function createStipple({ pieceId, title, defaults, presets, extraControls, period, span, draw }) {
+  const canvas = document.querySelector('#canvas');
+  const baked = window.__LF_BAKED_VALUES__;
+  const panel = baked ? null : createControlPanel({
+    pieceId, defaults, presets, extraControls, turnable: true, onChange() {},
+  });
+  const v = baked || panel.values;
+  const palette = new Uint32Array(1025);
+  let paletteKey, timer = 0, field, frame, pixels;
+
+  function inkTable() {
+    const key = [v.hue, v.hueB, v.saturation, v.invert, v.colorMode].join(',');
+    if (paletteKey === key) return;
+    paletteKey = key;
+    const bg = v.invert ? [242, 242, 244] : [10, 10, 13];
+    for (let i = 0; i < palette.length; i++) {
+      const t = 1 - Math.exp(-i / 200);
+      const { h, s } = paletteHsl(v, 1 - t);
+      const ink = hslToRgb(h, s, v.invert ? 0.055 + s * 0.32 : 0.955 - s * 0.34);
+      const rgb = bg.map((b, j) => Math.round(b + t * (ink[j] - b)));
+      palette[i] = 0xff000000 | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
+    }
+  }
+
+  // Rotate around the drawing's centre, then apply paper rotation and
+  // placement. Bake the matrix once per frame, never once per fleck.
+  function expose(factor, record) {
+    const w = canvas.width, h = canvas.height;
+    const fit = Math.min(w / span, h / 1000);
+    const zoom = fit * (0.28 + 0.72 * v.scale) * factor;
+    const { dx, dy } = frameOffset(v, w, h);
+    const ox = (w / 2 + dx) * factor, oy = (h / 2 + dy) * factor;
+    const angle = v.angle * Math.PI / 180;
+    const c = Math.cos(angle) * zoom, s = Math.sin(angle) * zoom;
+    const eye = turnView(v);
+    const xx = c * eye.c + s * eye.sp * eye.s, xy = -s * eye.cp;
+    const xz = c * eye.s - s * eye.sp * eye.c;
+    const yx = s * eye.c - c * eye.sp * eye.s, yy = c * eye.cp;
+    const yz = s * eye.s + c * eye.sp * eye.c;
+    const sample = Math.max(0.26, Math.min(1, (fit / 0.8) ** 1.6));
+    const density = v.density * sample;
+    const pen = (0.45 + 0.55 * v.stroke) * Math.max(0.82, Math.min(1.8, fit / 0.8));
+    const gain = v.opacity / Math.sqrt(Math.max(1, v.density));
+    const dot = (x, y, z, light, size = 1) => {
+      if (light <= 0.006) return;
+      record(ox + xx * x + xy * y + xz * z, oy + yx * x + yy * y + yz * z,
+        light * gain, size * pen * factor);
+    };
+    const time = 2 * Math.PI * (Math.round(timer * 1e6) / 1e6 / period + v.phase / 2);
+    if (v.opacity) draw({ v, time, density, dot, eye, aspect: w / h });
+  }
+
+  const halo = document.createElement('canvas');
+  function render(target, factor = 1) {
+    const width = target.width, height = target.height;
+    const ctx = target.getContext('2d');
+    const screen = target === canvas;
+    if (screen && (frame?.width !== width || frame?.height !== height)) {
+      frame = ctx.createImageData(width, height);
+      pixels = new Uint32Array(frame.data.buffer);
+      field = new Float32Array(width * height);
+    }
+    const buffer = screen ? field : new Float32Array(width * height);
+    const image = screen ? frame : ctx.createImageData(width, height);
+    const rgba = screen ? pixels : new Uint32Array(image.data.buffer);
+    if (screen) buffer.fill(0);
+    inkTable();
+    expose(factor, (x, y, light, size) => {
+      // A subpixel centre shares its energy between four neighbours.
+      // Wider marks integrate the same square footprint at print scale.
+      x -= 0.5;
+      y -= 0.5;
+      if (size <= 1 && x >= 0 && y >= 0 && x < width - 1 && y < height - 1) {
+        const i = x | 0, j = y | 0, k = j * width + i;
+        const u = x - i, t = y - j, a = light * size;
+        buffer[k] += (1 - u) * (1 - t) * a;
+        buffer[k + 1] += u * (1 - t) * a;
+        buffer[k + width] += (1 - u) * t * a;
+        buffer[k + width + 1] += u * t * a;
+        return;
+      }
+      const r = (size + 1) / 2, a = light * factor / size;
+      for (let j = Math.max(0, Math.ceil(y - r)); j <= y + r && j < height; j++) {
+        const row = a * Math.min(1, size, r - Math.abs(j - y));
+        for (let i = Math.max(0, Math.ceil(x - r)); i <= x + r && i < width; i++) {
+          buffer[j * width + i] += row * Math.min(1, size, r - Math.abs(i - x));
+        }
+      }
+    });
+    const paper = palette[0];
+    for (let i = 0; i < rgba.length; i++) {
+      const light = buffer[i];
+      rgba[i] = light ? palette[light >= 4 ? 1024 : (light * 256 + 0.5) | 0] : paper;
+    }
+    ctx.putImageData(image, 0, 0);
+    if (v.glow && v.opacity) {
+      // Downsample only the marks above the paper level. Adding an
+      // ordinary reduced copy would change the whole background colour.
+      const stride = 5 * factor;
+      const w = Math.ceil(width / stride), h = Math.ceil(height / stride);
+      if (halo.width !== w || halo.height !== h) { halo.width = w; halo.height = h; }
+      const small = halo.getContext('2d');
+      const glow = small.createImageData(w, h);
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          let total = 0;
+          for (let y = j * stride; y < (j + 1) * stride && y < height; y++) {
+            for (let x = i * stride; x < (i + 1) * stride && x < width; x++) total += buffer[y * width + x];
+          }
+          const light = total / (stride * stride);
+          const ink = palette[Math.min(1024, Math.round(280 * light))], k = 4 * (j * w + i);
+          glow.data[k] = ink & 255;
+          glow.data[k + 1] = (ink >> 8) & 255;
+          glow.data[k + 2] = (ink >> 16) & 255;
+          glow.data[k + 3] = 255 * Math.min(1, light * 10);
+        }
+      }
+      small.putImageData(glow, 0, 0);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, v.glow * 0.58);
+      ctx.globalCompositeOperation = v.invert ? 'multiply' : 'lighter';
+      ctx.drawImage(halo, 0, 0, w * stride, h * stride);
+      ctx.restore();
+    }
+  }
+
+  function resize() {
+    canvas.width = Math.max(1, innerWidth);
+    canvas.height = Math.max(1, innerHeight);
+    render(canvas);
+  }
+  addEventListener('resize', resize);
+  resize();
+  const loop = createLoop({ onFrame(dt) {
+    timer = (timer + dt * v.speed) % period;
+    render(canvas);
+  } });
+  loop.start();
+  if (!baked) bindStipple({ canvas, render, expose, pieceId, title, values: v });
+}
+
+
+
+// --- piece script ---
+
+  // A continuous current breaks into runnels at the lip of a pass.
+  // Text-safe zone: upper left. Anchor: the illuminated saddle.
+  const r = grainRandom(2254);
+  const { sin, cos, exp, abs, max, min, floor, PI } = Math;
+  const tau = 2 * PI;
+  const smooth = t => (t = max(0, min(1, t)), t * t * (3 - 2 * t));
+
+  // Set the crest once in 3D. From above the pass bends back on itself.
+  // Narrow notches channel the fog into separate streams.
+  function crest(u) {
+    const edge = 146 + 98 * sin(3.9 * u + 0.73) - 128 * u * u + 41 * cos(8 * u + 0.6);
+    const rib = 0.45 * sin(22 * u + 0.5) + 0.38 * sin(41 * u) + 0.17 * sin(107 * u);
+    const gap = exp(-(((u - 0.095) / 0.31) ** 2));
+    return [u * 548, -edge + 22 * rib + 76 * gap + 43 * cos(7 * u + 0.38), 156 * sin(3.8 * u - 1.1), rib, gap];
+  }
+  const count = 51000, mist = new Float32Array(count * 2 * 9);
+  for (let i = 0; i < mist.length; i += 9) {
+    const u = r() < 0.57 ? 0.09 + 0.37 * (r() + r() - 1) : r() * 2 - 1;
+    const [x, y, z, rib, gap] = crest(u);
+    mist[i] = x; mist[i + 1] = y; mist[i + 2] = z;
+    mist[i + 3] = r();
+    mist[i + 4] = r() + r() + r() - 1.5;
+    mist[i + 5] = (0.24 + 1.85 * r() ** 2) * smooth(5 * (1 - abs(u))) * (0.38 + 0.71 * gap);
+    mist[i + 6] = 0.54 + 0.47 * rib + 0.07 * sin(u * 130);
+    mist[i + 7] = r() - 0.5;
+    mist[i + 8] = 0.6 * gap + 0.4 * cos(11 * u - 0.7);
+  }
+
+  // Along a streamline, the wind and rotation both advance linearly.
+  // Factor out the spatial terms so only two waves advance per frame.
+  const waves = new Float32Array(2 * count * 4);
+  for (let j = 0, i = 0; i < mist.length; i += 9, j += 4) {
+    const p = (mist[i + 3] - 0.29) / 0.71;
+    const wind = mist[i] * 0.014 + 6 * p;
+    const arc = mist[i] * 0.007 + 0.47 * mist[i + 7] + 9.4 * p;
+    waves[j] = sin(wind); waves[j + 1] = cos(wind);
+    waves[j + 2] = sin(arc); waves[j + 3] = cos(arc);
+  }
+
+  const rock = new Float32Array(41000 * 5);
+  for (let i = 0; i < rock.length; i += 5) {
+    const u = 2 * r() - 1, [x, y, z, rib, gap] = crest(u);
+    const t = r() ** 1.9, shoulder = t * (174 + 62 * cos(14 * u));
+    rock[i] = x + t * (126 * u - 72);
+    rock[i + 1] = y + shoulder + 7 * r();
+    rock[i + 2] = z + t * 157;
+    rock[i + 3] = (0.21 + 0.82 * r()) * (1 - t) * (0.56 - 0.42 * rib) * smooth(5 * (1 - abs(u)));
+    rock[i + 4] = gap;
+  }
+  createStipple({
+    pieceId: 'fog-bank', period: 36, span: 1150,
+    defaults: { hue: 166, hueB: 217, saturation: 0, scale: 0.87, density: 0.92, colorMode: 'gradient', colorA: '#6bffdc', colorB: '#367fff' },
+    extraControls: [
+      { name: 'spill', label: 'Fall length', type: 'range', min: 0, max: 1, step: 0.01, default: 0.66 },
+      { name: 'eddy', label: 'Eddies', type: 'range', min: 0, max: 1, step: 0.01, default: 0.45 },
+    ],
+    presets: {
+      whisper: { density: 0.65, spill: 0.32, eddy: 0.09, speed: 0.67, scale: 0.85 },
+      ink: { spill: 0.94, stroke: 1.2, angle: 17, eddy: 0.22, scale: 1.22, phase: 0.33 },
+      neon: { colorA: '#aefff8', colorB: '#6f56ff', saturation: 0.86, glow: 1.37, eddy: 0.81 },
+      drift: { spill: 0.93, motion: 1.55, angle: 348, speed: 0.46, scale: 0.97, eddy: 0.98 },
+      dense: { scale: 1.31, density: 1.76, eddy: 0.69, spill: 0.54, phase: 0.8, stroke: 0.82 },
+    },
+    draw({ time, v, density, dot }) {
+      const limit = floor(20500 * density) * 5;
+      for (let i = 0; i < limit; i += 5) {
+        dot(rock[i], rock[i + 1], rock[i + 2], rock[i + 3] * (1 - 0.75 * rock[i + 4]));
+      }
+      const fall = 282 + 368 * v.spill;
+      const end = floor(count * density) * 9;
+      const advance = (time * 2 / tau) % 1;
+      const phase = [advance, advance - 1].map(s => {
+        const wind = 6 * s / 0.71 - 2 * time, arc = 9.4 * s / 0.71 + time;
+        return { cw: cos(wind), sw: sin(wind), ca: cos(arc), sa: sin(arc) };
+      });
+      for (let i = 0, j = 0; i < end; i += 9, j += 4) {
+        const x = mist[i], y = mist[i + 1], z = mist[i + 2], channel = mist[i + 6];
+        const age = mist[i + 3] + advance, lap = age >= 1 ? 1 : 0;
+        const t = age - lap;
+        const p = (t - 0.29) / 0.71, down = max(0, p), up = min(0, p);
+        const spread = mist[i + 8], path = 0.5 + 0.3 * channel + 0.36 * spread;
+        const { cw, sw, ca, sa } = phase[lap];
+        const wind = waves[j] * cw + waves[j + 1] * sw;
+        const roll = waves[j + 2] * ca + waves[j + 3] * sa;
+        const curl = waves[j + 3] * ca - waves[j + 2] * sa;
+        const swirl = v.eddy * (23 + 191 * down) * (0.88 + 0.23 * wind * v.motion);
+        const depth = 438 * up + 315 * down + mist[i + 7] * 47;
+        const tail = down * (0.56 + 0.44 * down) * fall * path;
+        const height = (32 + 58 * abs(up) + 62 * down * down) * mist[i + 4];
+        const veil = (0.36 + 1.22 * channel) * (0.84 + 0.17 * v.motion * wind);
+        const light = mist[i + 5] * smooth(t * 7) * (1 - down * down) * veil;
+        dot(x + 144 * up - 270 * down * down + 48 * p * spread
+            + swirl * curl + height * (0.24 + 0.56 * down),
+          y - 13 + height + tail + 122 * up + swirl * roll + v.motion * wind * 9,
+          z + depth + 30 * roll, light);
+      }
+    },
+  });
+</script></body></html>

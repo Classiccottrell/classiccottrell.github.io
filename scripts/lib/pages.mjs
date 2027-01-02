@@ -11,7 +11,7 @@ const GROUPS = ['Products', 'Agents', 'Systems', 'Tools', 'Client work', 'Games'
 const takeOf = (ctx, id) => ctx.takes.find((t) => t.id === id);
 const live = (takes) => takes.filter((t) => !t.retired);
 // The hot takes band shows one linefield piece per take, in this order (take n gets piece n mod 5).
-const STAGE_ART = [
+export const STAGE_ART = [
   ['grain-field', 'Grain Field'], ['terminator', 'Terminator'], ['dark-nebula', 'Dark Nebula'], ['infall', 'Infall'], ['longwave', 'Longwave'],
 ];
 const drawingSrcset = (d) => `${d.image.replace('.webp', '-700.webp')} 700w, ${d.image} 1100w`;
@@ -67,7 +67,9 @@ export function home(ctx) {
 </section>
 
 <section class="band stage" aria-label="Hot takes" data-stage>
-  <div class="stage-art" aria-hidden="true">${linefield(STAGE_ART[0][0], `${STAGE_ART[0][1]}, a linefield piece, drifting beside the take`, 'on')}</div>
+  <div class="stage-art" aria-hidden="true">${STAGE_ART.map(([name, title], i) => i
+    ? h`<template data-later="${esc(name)}">${linefield(name, title)}</template>`
+    : linefield(name, title, 'on')).join('')}</div>
   <div class="wrap stage-in">
     <div>
       <p class="stage-n note"><span>Hot takes</span><span data-stage-n>${esc(first.id)}</span><span data-stage-heat>${heat(first.heat)}</span></p>
@@ -150,21 +152,29 @@ const section = (sec, p, printIt) => h`
 ${p.pullQuote && (sec.paragraphs || []).some((t) => t.includes(p.pullQuote)) ? h`<figure class="pq-fig"><blockquote class="pq"><p>${inline(p.pullQuote)}</p></blockquote><figcaption class="note">From “${inline(sec.heading)}”</figcaption></figure>` : ''}`;
 
 // A live example in the case study. The ordinary editor links work without JS.
-const liveBand = ({ collection, pieces }) => {
+const liveBand = ({ studies }) => {
+  const first = studies[0].pieces[0];
   const editor = (scene) => `https://classiccottrell.github.io/linefield/pieces/${scene.slug}/`;
+  const layout = `https://classiccottrell.github.io/linefield/layout/?piece=${first.slug}`;
   return h`<section class="band live-band" id="scenery" aria-labelledby="live-h">
     <div class="wrap scene-layout">
       <div class="scene-intro">
-        <p class="note">Live study · ${esc(collection)}</p>
-        <h2 class="h2" id="live-h">Turn the landscape.</h2>
+        <p class="note">Live studies</p>
+        <h2 class="h2" id="live-h">Turn the drawing.</h2>
         <p class="scene-guide" id="spin-guide">Drag sideways on the drawing or use the Spin slider.</p>
-        <div class="scene-choices" role="group" aria-label="Choose a drawing">${pieces.map((piece, i) => h`
-          <button type="button" aria-pressed="${String(i === 0)}" data-src="/assets/linefield/${esc(piece.slug)}.html" data-editor="${esc(editor(piece))}" data-description="${esc(piece.description)}"><span class="note" aria-hidden="true">${pad2(i + 1)}</span><span>${esc(piece.title)}</span></button>`)}
+        <div class="scene-studies" role="group" aria-label="Choose a study">${studies.map((group, i) => h`
+          <button class="tool" data-study="${i}" aria-pressed="${String(i === 0)}" type="button">${esc(group.title)}</button>`)}
         </div>
-        <p class="scene-links">Open a drawing in linefield. ${pieces.map(piece => link(editor(piece), piece.title)).join(' · ')}</p>
+        ${studies.map((group, g) => h`<div class="scene-choices" role="group" aria-label="${esc(group.title)} drawings"${g ? ' hidden' : ''}>${group.pieces.map((piece, i) => h`
+          <button type="button" aria-pressed="${String(i === 0)}" data-slug="${esc(piece.slug)}" data-src="/assets/linefield/${esc(piece.slug)}.html" data-editor="${esc(editor(piece))}" data-description="${esc(piece.description)}"><span class="note" aria-hidden="true"></span><span class="scene-name">${esc(piece.title)}</span><span class="scene-arrow" aria-hidden="true"></span></button>`)}
+        </div>`)}
+        <div class="scene-links">
+          <p>Open a drawing in linefield.</p>
+          ${studies.map(group => h`<p><strong>${esc(group.title)}</strong> ${group.pieces.map(piece => link(editor(piece), piece.title)).join(' · ')}</p>`)}
+        </div>
       </div>
       <div class="scene-stage">
-        <div class="scene-art" role="img" aria-label="${esc(pieces[0].description)}"></div>
+        <div class="scene-art" role="img" aria-label="${esc(first.description)}"></div>
         <div class="scene-controls">
           <label class="note" for="scene-spin">Spin</label>
           <input id="scene-spin" type="range" min="-180" max="180" value="0" aria-describedby="spin-guide">
@@ -173,7 +183,38 @@ const liveBand = ({ collection, pieces }) => {
           <button type="button" class="tool" data-play>Pause</button>
         </div>
       </div>
-      <p class="scene-open">${link(editor(pieces[0]), 'Open in editor')}</p>
+      <p class="scene-open">${link(editor(first), 'Open in editor')}${link(layout, 'Try a layout')}</p>
+    </div>
+  </section>`;
+};
+
+// The static link is the shared scene for the opening still. It works before
+// the optional film strip loads and when scripting is unavailable.
+const waterStudy = (scene) => {
+  const hash = Buffer.from(JSON.stringify(scene)).toString('base64url');
+  const editor = `https://classiccottrell.github.io/forma/editor#scene=${hash}`;
+  return h`<section class="band water-study" id="water" aria-labelledby="water-h">
+    <div class="wrap water-layout">
+      <div class="water-intro">
+        <p class="note">Water Study · 50 mm</p>
+        <h2 class="h2" id="water-h">From drop to pool.</h2>
+        <p>Follow the two stripes through the water. As the drop spreads across the floor, the stripes bend and the shadow widens.</p>
+      </div>
+      <div class="water-stage">
+        <div class="water-view" data-src="/assets/img/work/water-frames.webp">
+          <img src="/assets/img/work/water-study.webp" width="640" height="400" alt="A clear dome of water settling on a grey floor with two dark stripes.">
+        </div>
+        <div class="water-controls" hidden>
+          <label for="melt" class="note">Melt</label>
+          <input id="melt" type="range" min="0" max="100" step="5" value="60" aria-describedby="water-guide">
+          <span aria-hidden="true">60%</span>
+          <label class="water-shadow"><input type="checkbox" checked>Floor shadow</label>
+        </div>
+      </div>
+      <div class="water-open">
+        <p class="water-guide" id="water-guide" hidden>Drag across the image or use the slider to step through 21 stills from Forma.</p>
+        ${link(editor, 'Edit this frame')}
+      </div>
     </div>
   </section>`;
 };
@@ -183,9 +224,10 @@ export function caseStudy(ctx, p) {
   const i = work.indexOf(p);
   const prev = work[i - 1], next = work[i + 1];
   const take = p.take && takeOf(ctx, p.take);
+  const water = p.slug === 'forma';
   const play = p.play ? h`<p class="ctas">${btn(p.play.href, p.play.label)}</p>` : '';
   // Printed, a case study is a spec sheet: title block, plate and what it actually took.
-  const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live })}</div>` : '';
+  const screenshot = p.plate ? h`<div class="wrap">${plate(p.plate, { label: 'Fig. 1', lazy: !!p.live || water })}</div>` : '';
   const took = p.sections.find((s) => /what it actually took/i.test(s.heading || ''));
   const rows = [
     { dt: 'Role', dd: esc(p.role) },
@@ -199,8 +241,8 @@ export function caseStudy(ctx, p) {
   const main = h`
 <article class="cs">
   ${pageHead({ kicker: h`<a href="/work/">Work</a> / ${pad2(p.number)} · ${esc(p.kind)}`, title: inline(p.title), lede: inline(p.standfirst), extra: h`${play}${p.note ? h`<p class="cs-note">${mark(p.status.mark)}${inline(p.note)}</p>` : ''}${tblock(rows, 'cs-tb')}` })}
-  ${p.live ? liveBand(p.live) : screenshot}
-  ${p.live ? screenshot : ''}
+  ${p.live ? liveBand(p.live) : water ? waterStudy(ctx.water) : screenshot}
+  ${p.live || water ? screenshot : ''}
   <div class="wrap cs-body">${p.sections.map((s) => section(s, p, !took || s === took))}</div>
   <nav class="wrap pn-wrap" aria-label="More work"><div class="pn-nav">
     ${prev ? h`<a class="lnk" href="/work/${esc(prev.slug)}/"><span aria-hidden="true">←</span> ${pad2(prev.number)} ${inline(prev.title)}</a>` : h`<a class="lnk" href="/work/">All work</a>`}
@@ -209,7 +251,8 @@ export function caseStudy(ctx, p) {
 </article>`;
   return page(ctx, { path: `/work/${p.slug}/`, title: plain(p.title), description: plain(p.standfirst), card: `work-${p.slug}`, type: 'article', bodyClass: 'case', main,
     head: p.live ? h`<link rel="stylesheet" href="/assets/css/linefield.css">
-<script src="/assets/js/linefield.js" defer></script>` : '',
+<script type="module" src="/assets/js/linefield.js"></script>` : water ? h`<link rel="stylesheet" href="/assets/css/water.css">
+<script type="module" src="/assets/js/water.js"></script>` : '',
   });
 }
 
@@ -441,7 +484,7 @@ ${pageHead({ kicker: 'About this site', title: 'About this site', lede: 'How thi
 
 <section class="wrap sec" aria-labelledby="credits-h"><div class="prose">
   <h2 class="h2" id="credits-h">Credits</h2>
-  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The home page runs ${esc(titles.format(STAGE_ART.map(([, title]) => title)))}. The ${link('/work/linefield/', 'linefield case study')} runs ${esc(titles.format(study.live.pieces.map(p => p.title)))}. All are MIT licensed.</p>
+  <p>Familjen Grotesk, Newsreader and Red Hat Mono are used under the SIL Open Font License and served from this site. Run the checks uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> under the Mozilla Public License 2.0. The home page runs ${esc(titles.format(STAGE_ART.map(([, title]) => title)))}. The ${link('/work/linefield/', 'linefield case study')} runs ${esc(titles.format(study.live.studies.flatMap(group => group.pieces.map(p => p.title))))}. All are MIT licensed.</p>
   <p>The source is on ${link('https://github.com/Classiccottrell/classiccottrell.github.io', 'GitHub')}. The previous version of the site is kept on the <code>v1-classic</code> branch.</p>
 </div></section>`;
   return page(ctx, { path: '/about-this-site/', title: 'About this site', description: 'How this site is made, what it’s made of, and a button that checks it.', card: 'about-this-site', main });

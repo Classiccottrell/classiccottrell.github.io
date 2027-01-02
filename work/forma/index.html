@@ -11,7 +11,7 @@
 <meta property="og:title" content="Forma">
 <meta property="og:description" content="Pick a shape, set the light, export a transparent PNG, or run it live on your own page.">
 <meta property="og:url" content="https://classiccottrell.ca/work/forma/">
-<meta property="og:image" content="https://classiccottrell.ca/assets/cards/work-forma.png?v=f6fee882b1">
+<meta property="og:image" content="https://classiccottrell.ca/assets/cards/work-forma.png?v=1dd23df156">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,8 +25,9 @@
 <link rel="preload" href="/assets/fonts/newsreader.woff2?v=62981321d9" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=c6023b6060">
 <script>document.documentElement.className='js'</script>
-<script src="/assets/js/site.js?v=a6db5622de" defer></script>
-
+<script src="/assets/js/site.js?v=9385bf9c57" defer></script>
+<link rel="stylesheet" href="/assets/css/water.css?v=dd2f29a3eb">
+<script type="module" src="/assets/js/water.js?v=5848672180"></script>
 </head>
 <body class="case">
 <a class="skip" href="#main">Skip to content</a>
@@ -51,20 +52,43 @@
   <h1 class="splash">Forma</h1>
   <p class="lede">Pick a shape, set the light, export a transparent PNG, or run it live on your own page.</p>
   
-<dl class="tblock cs-tb"><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd><i class="sm sm-live" aria-hidden="true"></i>Live, v1 in review</dd></div><div><dt>Stack</dt><dd>Three.js · runs in the browser, no server</dd></div><div><dt>Numbers</dt><dd>30 shapes · 21 materials · Solid, liquid or gas</dd></div><div><dt>Links</dt><dd><a class="lnk" href="https://classiccottrell.github.io/forma/editor/">Open the editor<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://github.com/Classiccottrell/forma">Source<span class="ext" aria-hidden="true"> ↗</span></a></dd></div></dl>
+<dl class="tblock cs-tb"><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd><i class="sm sm-live" aria-hidden="true"></i>Live, v1 in review</dd></div><div><dt>Stack</dt><dd>Three.js · CC WebGL · runs in the browser</dd></div><div><dt>Numbers</dt><dd>34 shapes · 22 materials · 18 presets</dd></div><div><dt>Links</dt><dd><a class="lnk" href="https://classiccottrell.github.io/forma/editor">Open the editor<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/forma/scenes/into-the-well.html">Into the Well<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://github.com/Classiccottrell/forma">Source<span class="ext" aria-hidden="true"> ↗</span></a></dd></div></dl>
 </header>
+  <section class="band water-study" id="water" aria-labelledby="water-h">
+    <div class="wrap water-layout">
+      <div class="water-intro">
+        <p class="note">Water Study · 50 mm</p>
+        <h2 class="h2" id="water-h">From drop to pool.</h2>
+        <p>Follow the two stripes through the water. As the drop spreads across the floor, the stripes bend and the shadow widens.</p>
+      </div>
+      <div class="water-stage">
+        <div class="water-view" data-src="/assets/img/work/water-frames.webp?v=f7a303cca8">
+          <img src="/assets/img/work/water-study.webp?v=5535fc3ad9" width="640" height="400" alt="A clear dome of water settling on a grey floor with two dark stripes.">
+        </div>
+        <div class="water-controls" hidden>
+          <label for="melt" class="note">Melt</label>
+          <input id="melt" type="range" min="0" max="100" step="5" value="60" aria-describedby="water-guide">
+          <span aria-hidden="true">60%</span>
+          <label class="water-shadow"><input type="checkbox" checked>Floor shadow</label>
+        </div>
+      </div>
+      <div class="water-open">
+        <p class="water-guide" id="water-guide" hidden>Drag across the image or use the slider to step through 21 stills from Forma.</p>
+        <a class="lnk" href="https://classiccottrell.github.io/forma/editor#scene=eyJjIjp7InNoYXBlSWQiOiJzb2Z0LWJsb2IiLCJzaGFwZVBhcmFtcyI6eyJyYWRpdXMiOjEsImRldGFpbCI6NCwic3RyZW5ndGgiOjAuMTYsImZyZXF1ZW5jeSI6MS4zfSwibWF0ZXJpYWxJZCI6ImdsYXNzIiwibWF0ZXJpYWxQYXJhbXMiOnsiY29sb3IiOiIjZjlmZWZlIiwidHJhbnNtaXNzaW9uIjoxLCJ0aGlja25lc3MiOjEuNDV9LCJ0ZXh0dXJlSWQiOiJub25lIiwidGV4dHVyZVBhcmFtcyI6e30sImVudmlyb25tZW50SWQiOiJzdHVkaW8iLCJlbnZpcm9ubWVudFBhcmFtcyI6eyJsaWdodGluZ01vZGUiOiJlbnZpcm9ubWVudCIsImVudmlyb25tZW50U3RyZW5ndGgiOjEsImVudmlyb25tZW50Um90YXRpb24iOjAsImxpZ2h0SW50ZW5zaXR5IjoxLCJsaWdodENvbG9yIjoiI2ZmZmZmZiIsImxpZ2h0WCI6MC40NSwibGlnaHRZIjowLjY1fSwiZWZmZWN0SWRzIjpbXSwiZWZmZWN0UGFyYW1zIjp7fSwibWF0dGVyIjp7ImZvcm0iOiJsaXF1aWQiLCJkaXNwZXJzZSI6MC42LCJtb3Rpb24iOiJtYW51YWwiLCJkcml2ZSI6ImRpc3BlcnNlIiwiY3Vyc29yIjoib2ZmIiwic3RyZW5ndGgiOjEsInJhZGl1cyI6MC4yMiwiZGVuc2l0eSI6Im1lZGl1bSJ9fSwidiI6eyJmb3YiOjI2Ljk5MTQ2NjU2MTU5MTYyMiwiem9vbSI6MSwic2hhZG93Ijp7ImVuYWJsZWQiOnRydWUsInN0cmVuZ3RoIjowLjQ1LCJzb2Z0bmVzcyI6MC41fSwiZmlsbCI6MC40NiwiYW5jaG9yIjp7IngiOjAuNSwieSI6MC4zMzMzMzMzMzMzMzMzMzMzfSwiYXppbXV0aCI6MCwiZWxldmF0aW9uIjoxNH19">Edit this frame<span class="ext" aria-hidden="true"> ↗</span></a>
+      </div>
+    </div>
+  </section>
   <div class="wrap">
 <figure class="plate has-legend">
-  <div class="panel crop callouts"><img src="/assets/img/work/forma.webp?v=d4ba5d3c4e" width="1360" height="900" alt="Forma editor with a copper torus knot against a dark backdrop and the complete environment picker open, with Midnight selected."><span class="mk" style="--x:38%;--y:52%" aria-hidden="true">1</span><span class="mk" style="--x:83%;--y:40%" aria-hidden="true">2</span><span class="mk" style="--x:96%;--y:10.3%" aria-hidden="true">3</span></div>
-  <ol class="legend"><li><span class="mk" aria-hidden="true">1</span><span>Shape, material and light in one canvas.</span></li><li><span class="mk" aria-hidden="true">2</span><span>Six environments. Midnight is selected.</span></li><li><span class="mk" aria-hidden="true">3</span><span>One search box filters every picker.</span></li></ol>
-  <figcaption class="note cap">Fig. 1 · Forma editor. Shape, material and light in one canvas.</figcaption>
+  <div class="panel crop callouts"><img src="/assets/img/work/forma.webp?v=c4f46530c9" width="1360" height="900" alt="Forma editor showing iridescent glass ribbons above a midnight blue floor, with the Export panel open to the three Linefield drawings." loading="lazy" decoding="async"><span class="mk" style="--x:54.7%;--y:29.5%" aria-hidden="true">1</span><span class="mk" style="--x:73.7%;--y:38.7%" aria-hidden="true">2</span><span class="mk" style="--x:92.1%;--y:73.4%" aria-hidden="true">3</span></div>
+  <ol class="legend"><li><span class="mk" aria-hidden="true">1</span><span>The light catches the rim of each plate in Ribbon Knot. Change the angle to see the colours travel around the bend.</span></li><li><span class="mk" aria-hidden="true">2</span><span>Choose Flow Field, Grain Field or Funnel. Preview puts your object over the drawing.</span></li><li><span class="mk" aria-hidden="true">3</span><span>Open a finished scene or use the arrow beside it to save both layers as one HTML file.</span></li></ol>
+  <figcaption class="note cap">Fig. 1 · Ribbon Knot in Optics. The Export panel shows the three finished scenes and the controls for making one of your own.</figcaption>
 </figure></div>
-  
   <div class="wrap cs-body">
 <section class="cs-sec">
   
   
-  <p>A 3D shape on a transparent background is a small ask, and it should not need an account.</p><p>Forma is a shape playground that runs in the browser. Pick a shape, give it a material, set the light, and export a transparent PNG. The same composition can also become a live object on any page. Nothing uploads, and nothing needs a server.</p><p>Under the editor is a typed engine that treats shape, material, environment and effect as four separate choices that compose. That is why the same composition can leave as a PNG or as a snippet you paste into a page.</p>
+  <p>A 3D shape on a transparent background is a small ask, and it should not need an account.</p><p>Try a knot in Studio. Give it a glass surface and look for the stripes in the floor. They bend as you turn the knot. Change the glass to chrome and you can see the shape of the lights overhead.</p><p>I built Forma so I could try those changes on the same object, in the same light, without losing the camera angle. It runs in your browser. Your work stays on your device.</p>
   
   
   
@@ -73,9 +97,9 @@
 
 <section class="cs-sec">
   <h2 class="cs-h">What it is</h2>
-  <p class="cs-intro">One canvas, four choices, and a way out:</p>
+  <p class="cs-intro">Start with a preset or build a scene one choice at a time.</p>
   
-  <ul class="items"><li><strong>Shape, material, environment, effect.</strong> Thirty shapes, twenty-one materials, eleven environments and nine effects, plus presets to start from. A shape can also turn into matter: solid, liquid or gas, pulled apart by the pointer or by the page's scroll.</li><li><strong>Three ways out.</strong> A transparent PNG, a copyable embed that runs live on a page, or a standalone HTML file that opens from disk.</li><li><strong>Quiet controls.</strong> Search filters every picker. H hides the panel. Reset returns to the opening scene. Arrow keys move through the shape grid. On a phone the panel starts collapsed so the shape gets the screen.</li><li><strong>Free, and yours.</strong> MIT licensed, no signup, no server. Self-host it or fork it.</li></ul>
+  <ul class="items"><li><strong>Shape, material, environment, effect.</strong> Pick from 34 shapes, 22 materials and 14 environments. Light the object, choose a camera angle and add a finish. A slider, the pointer or the page’s scroll can break it into particles.</li><li><strong>Three ways out.</strong> Save a transparent PNG. Copy code to use the hosted player on a page. Download HTML to keep the scene, lighting and textures together in one file.</li><li><strong>Quiet controls.</strong> Search filters every picker. H hides the panel. Reset returns to the opening scene. Arrow keys move through the shape grid. On a phone the panel starts collapsed so the shape gets the screen.</li><li><strong>Free, and yours.</strong> MIT licensed. No account required. Use the online editor or host your own copy.</li></ul>
   
   
   
@@ -84,7 +108,7 @@
 <section class="cs-sec cs-print">
   <h2 class="cs-h">What it actually took</h2>
   
-  <p>The hard part is invisible. Every time you switch a shape or a material, the engine has to hand the old one back to the GPU. Miss one and the tab slowly eats memory. So the test suite cycles compositions at least fifty times across a stratified sample of 360 shape, material and environment combinations, and checks that nothing is left behind.</p><p>The render loop is the other quiet piece. One frame scheduler drives everything and pauses when the tab is hidden, so a tab you forgot about is not still rendering.</p>
+  <p>Try switching from Studio to Softbox with the scene paused. In an earlier build the new light could finish loading and you’d still see the old reflection until you moved the camera. Now the editor draws one fresh frame as soon as the light arrives.</p><p>Each time you switch a shape or a material, the engine has to release the old one from GPU memory. The tests repeat those switches across 360 combinations of shape, material and lighting and check for leaks.</p><p>Another test told me the shadow was working because thousands of pixels changed when I switched it on. Then I looked under the chrome sphere in Courtyard. There was a red glow. The test now checks that the floor gets darker.</p>
   
   
   
@@ -94,7 +118,7 @@
 <section class="cs-sec">
   <h2 class="cs-h">What the rework changed</h2>
   
-  <p>The first version was a sphere and a dropdown. The rework started with the object: framing that leaves room for dispersed matter, shapes that were inside out or looked alike, and reflections that exist in every environment instead of two. Each phase had a review page before the next one started.</p><p>Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.</p><p>The last stretch was delivery and finish. The embed used to point at a bundle nobody hosted. Now the site serves it, the snippet loads only when it nears the screen, and the export menu carries the view you set. A pass for phones, keyboards and contrast followed, checked with axe-core against the live editor. The homepage and gallery are next, and they are getting their own redesign.</p>
+  <p>The first version was a sphere and a dropdown. Some of the shapes that followed looked too much alike. Others were inside out. Only two environments gave the glass and metal something to reflect.</p><p>In <a href="/work/forma/#water">Water Study</a>, the two stripes across the floor give you a way to judge how much the water bends the light. Turn the shadow off halfway through the fall. Even with the stripes there, it’s harder to tell how far the drop is from the floor.</p><p>Then the object got company. Matter lets a solid melt into liquid or gas, driven by a slider, a loop, the pointer, or scroll. Around it sit a soft haze and a field of dust, and the Deep Space backdrop is generated from a seed, so it looks the same on every visit.</p><p>A download could open offline with a different light. If it couldn’t reach the Softbox file, the renderer quietly made a substitute. Now the file travels with the scene. I check by comparing the pixels of the same chrome sphere on the site and offline.</p><p>Into the Well sets a cut green stone spinning in the mouth of Funnel. Sweep the pointer through the rings and stop. The tail of the stroke bends into the same opening as the fragments of stone. Press Space to hold both layers still.</p>
   
   
   

@@ -20,6 +20,7 @@ sending the Work with me form, Pencils (redline) mode and Run the checks.
 data/                 the content: edit these, then npm run build
   site.json           name, headline, description, availability, navigation, links, bio, url
   work.json           case studies: title block fields, plate, callouts, sections
+  water-study.json    Forma’s Water Study and the camera for the opening frame
   guide.json          the Terry build-your-own guide: steps, prompts, known mistakes, Substack sources
   takes.json          hot takes with receipts (set "retired" to retire one in public)
   rules.json          the rules, R-01 onward
@@ -34,7 +35,7 @@ assets/
   fonts/              Familjen Grotesk, Newsreader, Red Hat Mono (OFL)
   img/                images the site serves (made by npm run images)
   cards/              share cards, 1200 × 630 (made by npm run cards)
-  linefield/          HTML exports for the hot takes and the interactive Scenery study
+  linefield/          HTML exports for the hot takes and nine interactive drawings
   vendor/axe.min.js   axe-core for Run the checks (copied by the build)
 source/               originals: drawings, sketchbook, screenshots, covers, the portrait and photo stencils, Terry, linefield
 play/ascii-night/     standalone game export and third-party notices
@@ -184,19 +185,54 @@ character openings, Music and the fixed brook walk at `/play/ascii-night/?walk=b
   Below 860px it collapses to a Menu disclosure holding the same links; on the home page the full nav only shows from 1100px
   so it always sits on the slab, and the Menu button is used between.
 - **Hot-take pieces:** `STAGE_ART` in `scripts/lib/pages.mjs` lists the linefield pieces in the order the
-  takes use them (take n gets piece n mod 5). A new piece is a baked export from linefield's `downloads/`
-  copied into `source/linefield/` (the build bakes the reduced-motion hold in), then added to that list.
+  takes use them (take n gets piece n mod 5). Copy the HTML exported by Linefield into
+  `source/linefield/`. For Grain Field set Density to 1.8 before exporting.
+  Play and Pause apply to the rotation of the takes and the visible drawing.
+  The band loads each piece on first use. Scrolling away pauses it. An explicit pause
+  survives changes to the system motion preference.
 - **Refreshing the [linefield study](https://classiccottrell.ca/work/linefield/#scenery)** starts with the project entry in
-  `data/work.json`. Update the summary, numbers, control audit and `live.pieces` there.
+  `data/work.json`. Update the summary, numbers, control audit and `live.studies` there.
+  Each study has a title and three pieces with a slug, title and visual description.
+  Scenery, Grain and Deep Sea each keep the last angle chosen for each drawing while
+  the page is open. Link to a drawing with `?drawing=thunderhead#scenery`.
   The example on About this site reads the same entry. Copy each matching standalone
   HTML download into `source/linefield/`. These exports handle reduced motion and
-  pause themselves. The build passes them through unchanged so Play can still advance
-  time. The older decorative pieces keep their speed override.
+  pause themselves. The build copies every drawing unchanged so Play can advance
+  time even when the page starts with a still.
   The study loads one export at a time. Its Spin slider sets `rotY` and carries that
-  angle to the editor in `#spin=degrees,0`. Use drawings with Spin and Tilt.
+  angle to both the editor and Try a layout in `#spin=degrees,0`. Choose drawings
+  with Spin and Tilt that start at zero on both axes.
+  The Linefield and Water studies share the horizontal drag handler in
+  `assets/js/scrub.js`. On a phone, release a fast drag and immediately
+  tap Front or Floor shadow. Check that the first tap works and a vertical
+  swipe over either drawing still scrolls the page. Cancelling a gesture
+  restores the value and the editor link.
   Refresh the gallery capture, home montage and square card in `source/work/`.
   Run `npm run images`, `npm run cards`, `npm run build` and `npm test` in that order.
   The final build fingerprints the new files, including the card and HTML previews.
+- **Updating [Water Study](https://classiccottrell.ca/work/forma/#water)** uses the
+  scene in `data/water-study.json`. It holds Forma’s own scene-link payload.
+  Take the 50 mm shot, set Melt to 60% and enable Floor shadow. The renderer
+  for these images is in [Forma #67](https://github.com/Classiccottrell/forma/pull/67).
+  After building Forma, run
+  `node scripts/water-study.mjs ../forma/dist/forma.browser.v0.1.0.js` from this
+  repository, then `npm run build` and `npm test`.
+  The script draws 21 frames with the shadow on and the same 21 with it off
+  in an offline headless browser with SwiftShader. The case study serves a
+  still and one WebP sheet. It never loads the renderer. The editor link
+  carries the chosen melt position, shadow and camera. The still and its
+  original link also work with JavaScript disabled.
+
+  To check a new release against the portfolio, build the Forma editor
+  too. Run `node scripts/water-study.mjs --check-editor ../forma/app/dist`
+  from the site checkout. The check reads each of the 42 links from the
+  local site and opens it in a fresh browser context. It downloads a
+  640 × 400 PNG through the real Export panel, rebuilds both WebPs in memory
+  and compares them byte for byte with the files here. It supports both the
+  root and `/forma/` builds and makes no requests to the live sites.
+  Use the same Chromium and Sharp versions for both passes. If the bytes
+  differ, check the camera, floor shadow and actual images before replacing
+  anything. This optional check takes several minutes with software rendering.
 - **The Terry exploded view:** the seven sheets are inline SVG in `scripts/lib/lab.mjs`;
   `assets/js/site.js` ("the lab") lifts the sheet for the step being read. The plate for
   its case study is a screenshot composed into `source/work/terry-home-lab.png`; redo it

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linefield — siphonophore</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0d; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<main><canvas id="canvas" aria-label="A row of translucent swimming bells contracts along a curved stem. The fine threads below it drift out of step." width="1280" height="800"></canvas></main>
+
+
+
+<script>window.__LF_BAKED_VALUES__ = {"rotY":0,"rotX":0,"scale":1,"offsetX":0,"offsetY":0,"speed":1,"stroke":1,"opacity":1,"saturation":0,"colorMode":"gradient","colorA":"#4afffc","colorB":"#8a59ff","hue":179,"hueB":258,"invert":false,"glow":0,"angle":0,"motion":1,"phase":0,"density":1,"bend":0.66,"pulse":0.57};
+// --- inlined: ../../shared/anim.js ---
+// Clamp long frames after a tab switch or GC stall.
+const ANIM_DT_CLAMP_SECONDS = 0.1;
+
+// The visibility pause is independent of the viewer's choice. A hidden
+// tab must not silently restart a paused editor when it regains focus.
+function createLoop({ onFrame, speed = 1 }) {
+  const preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let paused = preference?.matches ?? false;
+  let held = false;
+  let running = false;
+  let lastTime = 0;
+  let elapsed = 0;
+  let rafId = null;
+  let currentSpeed = speed;
+
+  function cancel() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    lastTime = 0;
+  }
+  function queue() {
+    if (rafId !== null || !running || globalThis.document?.hidden) return;
+    rafId = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    rafId = null;
+    if (!running || globalThis.document?.hidden) return;
+    if (paused) {
+      // A slider or resize can request a frame at the frozen time. No
+      // animation frame remains scheduled while the viewer is idle.
+      onFrame(0, elapsed, true);
+      return;
+    }
+    const rawDt = lastTime ? (now - lastTime) / 1000 : 0;
+    const dt = Math.min(Math.max(rawDt, 0), ANIM_DT_CLAMP_SECONDS) * currentSpeed;
+    lastTime = now;
+    elapsed += dt;
+    onFrame(dt, elapsed, false);
+    queue();
+  }
+  function refresh() {
+    if (paused) queue();
+  }
+  function play() {
+    if (!paused) return;
+    paused = false;
+    lastTime = 0;
+    queue();
+  }
+  function pause() {
+    paused = true;
+    cancel();
+    // An eager Pause (before the first callback) still needs a picture.
+    if (!elapsed) queue();
+  }
+  // A pause from a person or a parent page lasts until that owner plays.
+  // An OS preference change must never restart a held canvas.
+  function hold() { held = true; pause(); }
+  function resume() { held = false; play(); }
+  function syncPreference() {
+    if (held) return;
+    if (preference.matches) {
+      pause();
+      refresh();
+    } else play();
+  }
+  function visibility() {
+    if (document.hidden) cancel();
+    else queue();
+  }
+  function listen(method) {
+    globalThis.document?.[method]('visibilitychange', visibility);
+    globalThis[method]?.('linefield:play', resume);
+    globalThis[method]?.('linefield:pause', hold);
+    globalThis[method]?.('linefield:change', refresh);
+    globalThis[method]?.('resize', refresh);
+    preference?.[method]('change', syncPreference);
+  }
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      listen('addEventListener');
+      queue();
+    },
+    stop() {
+      running = false;
+      cancel();
+      listen('removeEventListener');
+    },
+    setSpeed(n) { currentSpeed = n; },
+    get isRunning() { return running; },
+  };
+}
+
+
+// --- inlined: ../../shared/framing.js ---
+// Offsets belong to the composition, independently of the panel and the
+// style preset. Store percentages of the viewport so a bake can be resized.
+// Use the renderer's backing dimensions here (they can differ from CSS px).
+function frameOffset(values, width, height) {
+  return {
+    dx: width * (values.offsetX || 0) / 100,
+    dy: height * (values.offsetY || 0) / 100,
+  };
+}
+
+
+
+// --- inlined: ../../shared/turn.js ---
+// The stored pose is relative to the artist's starting view. Work in units
+// of the drawing, before its final scale, in-plane rotation and placement.
+// X points right, Y down and positive Z comes towards the viewer.
+function turnView(values) {
+  const yaw = (values.rotY || 0) * Math.PI / 180;
+  const pitch = (values.rotX || 0) * Math.PI / 180;
+  const active = !!(yaw || pitch);
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+  function point(x, y, z, px = 0, py = 0) {
+    if (!active) return [x, y];
+    const u = x - px, v = y - py;
+    return [px + c * u + s * z, py + cp * v + sp * (c * z - s * u)];
+  }
+
+  // For perspective lenses, rotate before the perspective division.
+  function space(x, y, z) {
+    const d = c * z - s * x;
+    return [c * x + s * z, cp * y + sp * d, cp * d - sp * y];
+  }
+
+  return { active, c, s, cp, sp, yaw, pitch, point, space };
+}
+
+
+// --- inlined: ../../shared/color.js ---
+// shared/color.js
+
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  s = Math.min(1, Math.max(0, s));
+  l = Math.min(1, Math.max(0, l));
+
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+
+  const r = hue2rgb(p, q, h + 1 / 3);
+  const g = hue2rgb(p, q, h);
+  const b = hue2rgb(p, q, h - 1 / 3);
+
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+// The shared 0-1 ramp position -> {h, s} for a piece's two-stop palette.
+// Solid mode ignores `f` and always returns stop A; gradient mode lerps hue
+// between the two stops exactly as every piece's own per-element interpolation
+// did before this control existed (`hue + (hueB - hue) * f`). `s` is always
+// the piece's single shared saturation control — colour stops never carry
+// their own saturation. `hue`/`hueB` are the exact, hidden numeric palette
+// values (see shared/controls.js); `colorA`/`colorB` are their hex *view*
+// only and are never read here.
+function paletteHsl(values, f) {
+  const s = values.saturation;
+  if (values.colorMode === 'solid') return { h: values.hue, s };
+  return { h: values.hue + (values.hueB - values.hue) * f, s };
+}
+
+
+// --- inlined: ../../shared/linework.js ---
+// Canvas pen for pieces drawn in a 1,000-unit field. The same geometry is
+// replayed for the viewport, high-resolution prints and editable vectors.
+
+
+
+
+
+function createLinework({ pieceId, defaults, presets, extraControls, draw, period, span = 1100 }) {
+  const canvas = document.querySelector('#canvas');
+  const baked = window.__LF_BAKED_VALUES__;
+  let clock = 0;
+  const panel = baked ? null : createControlPanel({
+    pieceId, defaults, presets, extraControls, turnable: true,
+    onChange() {},
+  });
+  const v = baked || panel.values;
+
+  function render(target, resolution = 1, vectors = null) {
+    const ctx = target.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const zoom = Math.min(h / 1000, w / span) * (0.28 + 0.72 * v.scale);
+    const a = v.angle * Math.PI / 180;
+    const c = Math.cos(a) * zoom, s = Math.sin(a) * zoom;
+    const ink = (0.28 + 0.62 * v.stroke) * Math.max(0.68, Math.min(1.8, h / 800, w / span));
+    ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = v.invert ? '#f2f2f4' : '#0a0a0d';
+    ctx.fillRect(0, 0, w, h);
+    if (!v.opacity) return;
+    const { dx, dy } = frameOffset(v, w, h);
+    const originX = w / 2 + dx, originY = h / 2 + dy;
+    ctx.transform(c, s, -s, c, originX, originY);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    // Every stroke and point in a monochrome or solid drawing uses
+    // the same ink. Set it once instead of parsing the same CSS colour.
+    const gradient = v.saturation > 0 && v.colorMode === 'gradient';
+    const palette = Array.from({ length: gradient ? 32 : 1 }, (_, i) => {
+      const { h, s } = paletteHsl(v, i / 31);
+      return 'rgb(' + hslToRgb(h, s, v.invert ? 0.1 + s * 0.3 : 0.9 - s * 0.28).join(',') + ')';
+    });
+    const color = t => palette[Math.max(0, Math.min(31, Math.round(31 * t)))];
+    if (!gradient) ctx.strokeStyle = ctx.fillStyle = palette[0];
+    const project = ([x, y]) => [originX + c * x - s * y, originY + s * x + c * y];
+
+    // Work in the drawing's local coordinates. The inverse transform of
+    // the canvas gives generous limits even after a turn. During a pan,
+    // avoid sending whole runs of offscreen strokes to the canvas. SVG
+    // keeps all the paths so the crop remains editable.
+    const q = 1 / (zoom * zoom);
+    const mx = -(c * dx + s * dy) * q, my = (s * dx - c * dy) * q;
+    const rx = (Math.abs(c) * w + Math.abs(s) * h) * q / 2;
+    const ry = (Math.abs(s) * w + Math.abs(c) * h) * q / 2;
+    const left = mx - rx, right = mx + rx, top = my - ry, bottom = my + ry;
+    function outside(points, pad) {
+      const x = points[0][0], y = points[0][1];
+      return (x < left - pad && points.every(p => p[0] < left - pad))
+        || (x > right + pad && points.every(p => p[0] > right + pad))
+        || (y < top - pad && points.every(p => p[1] < top - pad))
+        || (y > bottom + pad && points.every(p => p[1] > bottom + pad));
+    }
+
+    function line(points, alpha, tone = 0, weight = 1) {
+      if (alpha < 0.006 || points.length < 2) return;
+      const opacity = Math.min(1, alpha * v.opacity);
+      const width = ink * weight;
+      if (!vectors && outside(points, (width / 2 + 1.75 * v.glow + 1) / zoom)) return;
+      if (gradient) ctx.strokeStyle = color(tone);
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      if (v.glow && alpha > 0.18) {
+        ctx.globalAlpha = opacity * 0.16 * v.glow;
+        ctx.lineWidth = (width + 3.5 * v.glow) / zoom;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = opacity;
+      ctx.lineWidth = width / zoom;
+      ctx.stroke();
+      if (vectors) {
+        vectors.paths.push(points.map(project));
+        vectors.strokes.push({ opacity, width });
+      }
+    }
+    function curve(n, sample, alpha, tone, weight) {
+      const path = [];
+      for (let i = 0; i <= n; i++) path.push(sample(i / n));
+      line(path, alpha, tone, weight);
+    }
+    function dot(x, y, radius, alpha, tone = 0) {
+      if (alpha < 0.006 || radius <= 0) return;
+      const r = radius * ink;
+      const pad = (r + 1) / zoom;
+      if (!vectors && (x < left - pad || x > right + pad || y < top - pad || y > bottom + pad)) return;
+      if (gradient) ctx.fillStyle = color(tone);
+      ctx.globalAlpha = Math.min(1, alpha * v.opacity);
+      ctx.beginPath();
+      ctx.arc(x, y, r / zoom, 0, 2 * Math.PI);
+      ctx.fill();
+      if (vectors) {
+        const [cx, cy] = project([x, y]);
+        vectors.circles.push({ cx, cy, r, opacity: ctx.globalAlpha });
+      }
+    }
+    draw({ v, line, dot, curve, view: turnView(v), time: 2 * Math.PI * (clock / period + v.phase * 0.37), aspect: w / h });
+  }
+
+  const loop = createLoop({
+    onFrame(dt) {
+      clock = (clock + dt * v.speed) % period;
+      render(canvas);
+    },
+  });
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    render(canvas);
+  }
+  addEventListener('resize', resize);
+  resize();
+  loop.start();
+  if (!baked) bindLinework({ canvas, render, pieceId, values: v });
+}
+
+
+
+// --- piece script ---
+
+  // A travelling contraction links the swimming bells. Separate threads
+  // drift from the feeding end, each with its own slack and buoyancy.
+  // Text-safe zone: upper left. Anchor: the lit row of bells on the bend.
+  const { sin, cos, hypot, PI, floor, ceil, min, max } = Math;
+  const tau = 2 * PI;
+  const frac = n => n - floor(n);
+  const seed = i => frac(sin(i * 289.147 + 2.93) * 12811.33);
+
+  // Resample by distance along the stem. A turn or a tighter bend
+  // shouldn't send the bells sliding into a heap on the inside curve.
+  function stemAt(time, v) {
+    const path = [], distance = [0], n = 250;
+    const swell = 0.3 * v.motion * sin(time);
+    const reach = 147 + 214 * v.bend;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, a = 6.29 * t + 0.43 + swell;
+      const x = 116 - 178 * t + reach * cos(a) + 24 * v.motion * sin(1.47 * a - time);
+      const y = -352 + 572 * t + 34 * sin(a * 2) + 21 * sin(a - time) * v.motion;
+      const z = 133 * sin(a - 0.58) + 55 * v.motion * sin(5 * t + time);
+      if (i) {
+        const p = path[i - 1];
+        distance.push(distance[i - 1] + hypot(p[0] - x, p[1] - y, p[2] - z));
+      }
+      path.push([x, y, z]);
+    }
+    function at(t) {
+      const d = min(1, max(0, t)) * distance[n];
+      let a = 0, b = n;
+      while (b > a + 1) {
+        const k = (a + b) >> 1;
+        if (distance[k] > d) b = k;
+        else a = k;
+      }
+      const f = (d - distance[a]) / (distance[b] - distance[a]);
+      return path[a].map((p, k) => p + (path[b][k] - p) * f);
+    }
+    return { at, length: distance[n] };
+  }
+
+  createLinework({
+    pieceId: 'siphonophore', period: 36, span: 932,
+    defaults: { hue: 179, hueB: 258, saturation: 0, colorMode: 'gradient', colorA: '#4afffc', colorB: '#8a59ff' },
+    extraControls: [
+      { name: 'bend', label: 'Bend', type: 'range', min: 0, max: 1, step: 0.01, default: 0.66 },
+      { name: 'pulse', label: 'Contraction', type: 'range', min: 0, max: 1, step: 0.01, default: 0.57 },
+    ],
+    presets: {
+      whisper: { scale: 0.84, density: 0.56, pulse: 0.24, bend: 0.32, speed: 0.71 },
+      ink: { scale: 0.88, density: 0.83, pulse: 0.83, bend: 0.76, stroke: 1.34, angle: 342 },
+      neon: { saturation: 0.88, glow: 0.88, pulse: 0.78, colorA: '#a0ffea', colorB: '#9771ff' },
+      drift: { speed: 0.54, scale: 0.73, angle: 29, motion: 1.8, pulse: 0.49, bend: 0.72, phase: 0.63 },
+      dense: { scale: 1.01, stroke: 0.77, density: 1.7, pulse: 0.37, bend: 0.43, phase: 1.24 },
+    },
+    draw({ view, time, v, line, curve, dot }) {
+      const { at, length } = stemAt(time, v);
+      const beat = 4 * time, density = v.density, mo = v.motion;
+      const project = view.point;
+      const pulse = t => (0.5 + 0.5 * cos(12.6 * t - beat)) ** 4;
+      const spacing = length / 27;
+      const unit = 0.34 + 0.66 * spacing / 50;
+      // Build an orthogonal frame at each bell, with its long axis
+      // tangent to the stem and two radii across the opening.
+      function frame(t) {
+        const [x, y, z] = at(t);
+        const a = at(t - 0.007), b = at(t + 0.007);
+        const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+        const l = hypot(dx, dy, dz), w = hypot(dx, dy);
+        const tx = dx / l, ty = dy / l, tz = dz / l, nx = -dy / w, ny = dx / w;
+        return (h, u, r) => project(x + tx * h + nx * u - tz * ny * r,
+          y + ty * h + ny * u + tz * nx * r, z + tz * h + w / l * r);
+      }
+
+      const stem = [];
+      for (let i = 0; i <= 186; i++) stem.push(project(...at(i / 186)));
+      line(stem, 0.66, 0.12, 1.22);
+      // Narrow canals spiral around the central stem.
+      const joins = Array.from({ length: 148 }, (_, i) => frame(i / 147));
+      for (let j = 0; j < ceil(7 * density); j++) {
+        line(joins.map((joint, i) => {
+          const a = i / 5 + j * 2.39 - time;
+          const radius = 3 + 6 * pulse(i / 147);
+          return joint(0, radius * cos(a), radius * sin(a));
+        }), 0.29, j / 14, 0.76);
+      }
+      for (let i = 0; i < 17; i++) {
+        const t = (0.4 + i) / 27, local = frame(t), beat = pulse(t);
+        const turnIn = Math.exp(-(((t - 0.48) / 0.086) ** 2));
+        const size = unit * (0.77 + 0.38 * sin(PI * (i + 1) / 18)) * (1 - 0.34 * turnIn);
+        const squeeze = v.pulse * (0.14 + (0.8 + 0.25 * mo) * beat);
+        const radius = (43 - 15 * squeeze) * size;
+        const tall = spacing * (1.28 + 0.22 * squeeze) * (1 - 0.23 * turnIn);
+        const side = i % 2 ? -1 : 1;
+        const turn = 0.86 * sin(5 * t + 0.58) + 0.41 * mo * sin(time - 3 * t);
+        const c = cos(turn), s = sin(turn);
+        const level = 0.69 + 0.31 * beat;
+        function bell(u, a) {
+          const profile = Math.sqrt(u) * (1.86 - 0.9 * u);
+          const r = radius * profile * (1 + u * 0.06 * cos(7 * a));
+          const lean = side * radius * (0.21 + 0.9 * u);
+          const d = r * cos(a) + lean, e = r * sin(a);
+          return local(tall * (u - 0.42) + u * r * (0.23 * side * cos(a) + 0.09 * cos(7 * a)),
+            d * c - e * s, d * s + e * c);
+        }
+        const ribs = ceil(29 * density);
+        for (let k = 0; k < ribs; k++) {
+          const a = tau * k / ribs;
+          curve(14, t => bell(t * t, a), level * (0.24 + 0.45 * cos(a + turn) ** 6), t, 0.85);
+        }
+        const hoops = ceil(12 * density);
+        for (let j = 1; j <= hoops; j++) {
+          const u = j / hoops;
+          curve(42, a => bell(u, tau * a), j === hoops ? 0.95 : level * (0.14 + 0.17 * u), t, 0.9);
+        }
+        // A smaller cup is visible through each transparent bell.
+        for (let k = 0; k < ceil(8 * density); k++) {
+          const a = k * 2.39996;
+          curve(12, u => {
+            const h = tall * (0.77 * u - 0.35);
+            const d = radius * (side * (0.23 + u * 0.72) + 0.58 * Math.sqrt(u) * cos(a));
+            const e = radius * 0.42 * u * sin(a);
+            return local(h, d * c - e * s, d * s + e * c);
+          }, level * 0.29, t * 0.61, 0.8);
+        }
+        const canal = side * 0.54 * radius;
+        for (let j = 0; j < 3; j++) {
+          curve(18, u => local((u - 0.4) * 0.74 * tall, (c * canal + j - 1) * (1 + 0.5 * u), s * canal),
+            level * 0.64, t, 0.83);
+        }
+        const [x, y] = local(0, 0, 0);
+        dot(x, y, size * (1.6 + 2.43 * beat), 0.95, t);
+      }
+
+      // Fine lateral branches hang free, with a greater lag at their tips.
+      const count = ceil(74 * density);
+      for (let i = 0; i < count; i++) {
+        const t = 0.56 + 0.44 * (i + 1) / count, a = i * 2.39996;
+        const [x, y, z] = at(t), reach = (0.33 + seed(i + 17) * 0.71) * (308 - 184 * (t - 0.58));
+        const lean = cos(a), depth = sin(a);
+        const tone = 0.51 + 0.49 * seed(i + 30);
+        function thread(u, branch = 0) {
+          const ripple = mo * sin(2 * time + 8 * u - 7 * t + 0.65 * depth);
+          const drift = -u * u * (189 + 59 * sin(time + a));
+          return project(x + lean * (12 + 73 * u) + drift + u * 26 * ripple + branch * 3.4 * sin(11 * u + a) * u,
+            y + u * (reach + 2.6 * branch) + 16 * cos(a + 8 * u - time) * u,
+            z + depth * (16 + 103 * u) + u * 42 * ripple + branch * u * 5);
+        }
+        const light = 0.22 + 0.34 * seed(i + 275);
+        curve(40, thread, light, tone, 0.91);
+        if (i % 2 === 0) {
+          for (let j = 1; j <= 2; j++) {
+            curve(32, q => thread(q, j), light * 0.44, tone, 0.75);
+          }
+        }
+        const [u, w] = thread(0);
+        line([project(x, y, z), [u, w]], 0.4, tone);
+        dot(u, w, 1.5 + seed(i + 12) * 1.87, 0.8, tone);
+        if (i % 3 === 0) {
+          for (let j = 1; j <= 11; j++) {
+            const [qx, qy] = thread(j / 11);
+            dot(qx, qy, 1.18, 0.82 * (1 - j / 16), tone);
+          }
+        }
+      }
+    },
+  });
+</script></body></html>

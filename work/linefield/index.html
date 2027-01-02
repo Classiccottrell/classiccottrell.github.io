@@ -11,7 +11,7 @@
 <meta property="og:title" content="linefield">
 <meta property="og:description" content="A collection of moving line drawings for the web. Find your angle and take the animation home as a single HTML file.">
 <meta property="og:url" content="https://classiccottrell.ca/work/linefield/">
-<meta property="og:image" content="https://classiccottrell.ca/assets/cards/work-linefield.png?v=184502c116">
+<meta property="og:image" content="https://classiccottrell.ca/assets/cards/work-linefield.png?v=6ce83f935d">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
 <link rel="preload" href="/assets/fonts/newsreader.woff2?v=62981321d9" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=c6023b6060">
 <script>document.documentElement.className='js'</script>
-<script src="/assets/js/site.js?v=a6db5622de" defer></script>
-<link rel="stylesheet" href="/assets/css/linefield.css?v=1426a8e9fc">
-<script src="/assets/js/linefield.js?v=900d588a77" defer></script>
+<script src="/assets/js/site.js?v=9385bf9c57" defer></script>
+<link rel="stylesheet" href="/assets/css/linefield.css?v=91c06fe535">
+<script type="module" src="/assets/js/linefield.js?v=da155bf348"></script>
 </head>
 <body class="case">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,20 +52,36 @@
   <h1 class="splash">linefield</h1>
   <p class="lede">A collection of moving line drawings for the web. Find your angle and take the animation home as a single HTML file.</p>
   
-<dl class="tblock cs-tb"><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd><i class="sm sm-live" aria-hidden="true"></i>Live</dd></div><div><dt>Stack</dt><dd>Canvas 2D, no dependencies</dd></div><div><dt>Numbers</dt><dd>45 pieces · 11 collections · 225 presets</dd></div><div><dt>Links</dt><dd><a class="lnk" href="https://classiccottrell.github.io/linefield/">Gallery<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/?collection=scenery">Scenery<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://github.com/Classiccottrell/linefield">Source<span class="ext" aria-hidden="true"> ↗</span></a></dd></div><div class="wide"><dt>Take · T-02</dt><dd><a class="tb-take" href="/takes/mood-board/">A design system is a mood board until a script can fail it.</a></dd></div></dl>
+<dl class="tblock cs-tb"><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd><i class="sm sm-live" aria-hidden="true"></i>Live</dd></div><div><dt>Stack</dt><dd>Canvas 2D, no dependencies</dd></div><div><dt>Numbers</dt><dd>51 pieces · 12 collections · 255 presets</dd></div><div><dt>Links</dt><dd><a class="lnk" href="https://classiccottrell.github.io/linefield/">Gallery<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/?collection=scenery">Scenery<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/interactions/wake/?field=funnel">Try Wake<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://github.com/Classiccottrell/linefield">Source<span class="ext" aria-hidden="true"> ↗</span></a></dd></div><div class="wide"><dt>Take · T-02</dt><dd><a class="tb-take" href="/takes/mood-board/">A design system is a mood board until a script can fail it.</a></dd></div></dl>
 </header>
   <section class="band live-band" id="scenery" aria-labelledby="live-h">
     <div class="wrap scene-layout">
       <div class="scene-intro">
-        <p class="note">Live study · Scenery</p>
-        <h2 class="h2" id="live-h">Turn the landscape.</h2>
+        <p class="note">Live studies</p>
+        <h2 class="h2" id="live-h">Turn the drawing.</h2>
         <p class="scene-guide" id="spin-guide">Drag sideways on the drawing or use the Spin slider.</p>
-        <div class="scene-choices" role="group" aria-label="Choose a drawing">
-          <button type="button" aria-pressed="true" data-src="/assets/linefield/folded-distance.html?v=60011bea49" data-editor="https://classiccottrell.github.io/linefield/pieces/folded-distance/" data-description="Fine lines trace a valley. One ridge rises and hides the slopes behind it."><span class="note" aria-hidden="true">01</span><span>Folded Distance</span></button>
-          <button type="button" aria-pressed="false" data-src="/assets/linefield/veil-current.html?v=931bb55a77" data-editor="https://classiccottrell.github.io/linefield/pieces/veil-current/" data-description="A ripple travels through a curtain of hanging light."><span class="note" aria-hidden="true">02</span><span>Veil Current</span></button>
-          <button type="button" aria-pressed="false" data-src="/assets/linefield/salt-meridian.html?v=82ccd850b2" data-editor="https://classiccottrell.github.io/linefield/pieces/salt-meridian/" data-description="A circle meets the horizon. Broken lines stretch its reflection across the water."><span class="note" aria-hidden="true">03</span><span>Salt Meridian</span></button>
+        <div class="scene-studies" role="group" aria-label="Choose a study">
+          <button class="tool" data-study="0" aria-pressed="true" type="button">Scenery</button>
+          <button class="tool" data-study="1" aria-pressed="false" type="button">Grain</button>
+          <button class="tool" data-study="2" aria-pressed="false" type="button">Deep Sea</button>
         </div>
-        <p class="scene-links">Open a drawing in linefield. <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/folded-distance/">Folded Distance<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/veil-current/">Veil Current<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/salt-meridian/">Salt Meridian<span class="ext" aria-hidden="true"> ↗</span></a></p>
+        <div class="scene-choices" role="group" aria-label="Scenery drawings">
+          <button type="button" aria-pressed="true" data-slug="folded-distance" data-src="/assets/linefield/folded-distance.html?v=1615b5b55c" data-editor="https://classiccottrell.github.io/linefield/pieces/folded-distance/" data-description="Fine lines trace a valley. One ridge rises and hides the slopes behind it."><span class="note" aria-hidden="true"></span><span class="scene-name">Folded Distance</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="veil-current" data-src="/assets/linefield/veil-current.html?v=6f435109c4" data-editor="https://classiccottrell.github.io/linefield/pieces/veil-current/" data-description="A ripple travels through a curtain of hanging light."><span class="note" aria-hidden="true"></span><span class="scene-name">Veil Current</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="salt-meridian" data-src="/assets/linefield/salt-meridian.html?v=970a16fd6e" data-editor="https://classiccottrell.github.io/linefield/pieces/salt-meridian/" data-description="A circle meets the horizon. Broken lines stretch its reflection across the water."><span class="note" aria-hidden="true"></span><span class="scene-name">Salt Meridian</span><span class="scene-arrow" aria-hidden="true"></span></button>
+        </div><div class="scene-choices" role="group" aria-label="Grain drawings" hidden>
+          <button type="button" aria-pressed="true" data-slug="thunderhead" data-src="/assets/linefield/thunderhead.html?v=7f242832ad" data-editor="https://classiccottrell.github.io/linefield/pieces/thunderhead/" data-description="A tower of cloud gathers over thin curtains of rain. Light wells up inside the cloud and fades into the anvil."><span class="note" aria-hidden="true"></span><span class="scene-name">Thunderhead</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="fog-bank" data-src="/assets/linefield/fog-bank.html?v=6dd504ec9a" data-editor="https://classiccottrell.github.io/linefield/pieces/fog-bank/" data-description="Mist spills through a saddle in the rock. A crosswind pulls the falling streams apart."><span class="note" aria-hidden="true"></span><span class="scene-name">Fog Bank</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="grain-mask" data-src="/assets/linefield/grain-mask.html?v=7461fd6050" data-editor="https://classiccottrell.github.io/linefield/pieces/grain-mask/" data-description="Three tapered cuts open through a sheet of grain. Light slides along the crease as the paper bows."><span class="note" aria-hidden="true"></span><span class="scene-name">Bias Cut</span><span class="scene-arrow" aria-hidden="true"></span></button>
+        </div><div class="scene-choices" role="group" aria-label="Deep Sea drawings" hidden>
+          <button type="button" aria-pressed="true" data-slug="vent-plume" data-src="/assets/linefield/vent-plume.html?v=1030012e13" data-editor="https://classiccottrell.github.io/linefield/pieces/vent-plume/" data-description="A bright vent sends mineral traces up from the seabed. A crosscurrent rolls them into a loose spiral."><span class="note" aria-hidden="true"></span><span class="scene-name">Vent Plume</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="marine-snow" data-src="/assets/linefield/marine-snow.html?v=81b88ad561" data-editor="https://classiccottrell.github.io/linefield/pieces/marine-snow/" data-description="A shaft of light moves beneath the rippling surface. Sinking flecks flare briefly as they cross it."><span class="note" aria-hidden="true"></span><span class="scene-name">Marine Snow</span><span class="scene-arrow" aria-hidden="true"></span></button>
+          <button type="button" aria-pressed="false" data-slug="siphonophore" data-src="/assets/linefield/siphonophore.html?v=bc17d35721" data-editor="https://classiccottrell.github.io/linefield/pieces/siphonophore/" data-description="A pulse travels down a chain of transparent bells. Fine threads unfurl below the last bend."><span class="note" aria-hidden="true"></span><span class="scene-name">Siphonophore</span><span class="scene-arrow" aria-hidden="true"></span></button>
+        </div>
+        <div class="scene-links">
+          <p>Open a drawing in linefield.</p>
+          <p><strong>Scenery</strong> <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/folded-distance/">Folded Distance<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/veil-current/">Veil Current<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/salt-meridian/">Salt Meridian<span class="ext" aria-hidden="true"> ↗</span></a></p><p><strong>Grain</strong> <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/thunderhead/">Thunderhead<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/fog-bank/">Fog Bank<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/grain-mask/">Bias Cut<span class="ext" aria-hidden="true"> ↗</span></a></p><p><strong>Deep Sea</strong> <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/vent-plume/">Vent Plume<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/marine-snow/">Marine Snow<span class="ext" aria-hidden="true"> ↗</span></a> · <a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/siphonophore/">Siphonophore<span class="ext" aria-hidden="true"> ↗</span></a></p>
+        </div>
       </div>
       <div class="scene-stage">
         <div class="scene-art" role="img" aria-label="Fine lines trace a valley. One ridge rises and hides the slopes behind it."></div>
@@ -77,14 +93,14 @@
           <button type="button" class="tool" data-play>Pause</button>
         </div>
       </div>
-      <p class="scene-open"><a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/folded-distance/">Open in editor<span class="ext" aria-hidden="true"> ↗</span></a></p>
+      <p class="scene-open"><a class="lnk" href="https://classiccottrell.github.io/linefield/pieces/folded-distance/">Open in editor<span class="ext" aria-hidden="true"> ↗</span></a><a class="lnk" href="https://classiccottrell.github.io/linefield/layout/?piece=folded-distance">Try a layout<span class="ext" aria-hidden="true"> ↗</span></a></p>
     </div>
   </section>
   <div class="wrap">
 <figure class="plate has-legend">
-  <div class="panel crop callouts"><img src="/assets/img/work/linefield.webp?v=5b04cce631" width="1360" height="1340" alt="The linefield gallery with Folded Distance above the collection filters. Six drawings below show a curtain of light, a reflection, a jellyfish, an aqueduct, a seed head and a manta ray." loading="lazy" decoding="async"><span class="mk" style="--x:59%;--y:37.1%" aria-hidden="true">1</span><span class="mk" style="--x:33%;--y:30.9%" aria-hidden="true">2</span><span class="mk" style="--x:87.5%;--y:48.6%" aria-hidden="true">3</span></div>
-  <ol class="legend"><li><span class="mk" aria-hidden="true">1</span><span>Spin the landscape in place. Switch to Move to leave room for type.</span></li><li><span class="mk" aria-hidden="true">2</span><span>Open the editor or download the animation. Both keep the angle you chose.</span></li><li><span class="mk" aria-hidden="true">3</span><span>Filter by collection, search by subject or save a shortlist on this device.</span></li></ol>
-  <figcaption class="note cap">Fig. 1 · Folded Distance in the gallery, with six more drawings below.</figcaption>
+  <div class="panel crop callouts"><img src="/assets/img/work/linefield.webp?v=e1ce696d12" width="1360" height="1340" alt="Folded Distance above the Linefield gallery. The next six drawings show a curtain of light, a reflection on water, a rain cloud, a jellyfish, an aqueduct and a seed head." loading="lazy" decoding="async"><span class="mk" style="--x:55.3%;--y:37.1%" aria-hidden="true">1</span><span class="mk" style="--x:41.4%;--y:30.9%" aria-hidden="true">2</span><span class="mk" style="--x:87.5%;--y:46.3%" aria-hidden="true">3</span></div>
+  <ol class="legend"><li><span class="mk" aria-hidden="true">1</span><span>Spin the landscape in place. Switch to Move to leave room for type.</span></li><li><span class="mk" aria-hidden="true">2</span><span>Choose Try a layout to set a headline. Compare a wide frame, a square and a phone.</span></li><li><span class="mk" aria-hidden="true">3</span><span>Filter by collection, search by subject or save a shortlist on this device.</span></li></ol>
+  <figcaption class="note cap">Fig. 1 · Folded Distance above the first six drawings, with Thunderhead on the right.</figcaption>
 </figure></div>
   <div class="wrap cs-body">
 <section class="cs-sec">
@@ -99,24 +115,24 @@
 
 <section class="cs-sec">
   <h2 class="cs-h">From the gallery to a page</h2>
-  <p class="cs-intro">I wanted a background I could keep. Each HTML export puts the drawing, the code that moves it and the settings I chose into one file. The landscapes on this page run from those same exports.</p>
+  <p class="cs-intro">I wanted a background I could keep. Each HTML export puts the drawing, the code that moves it and the settings I chose into one file. The drawings on this page run from those same exports.</p>
   
-  <ul class="items"><li><strong>Pick a subject.</strong> A ridge hides a valley in Folded Distance. Light folds over itself in Veil Current. A reflection breaks apart in Salt Meridian. Each is a way of suggesting a landscape with lines.</li><li><strong>Try the same gesture somewhere else.</strong> In Deep Sea, turn Manta Crossing until the wings nearly disappear. Look down the stairwell of Spiral Court in Architecture, or into the petals of Night Bloom in Botanicals. Space has grown to nine pieces, including a flyby in Borrowed Velocity and a descent into a canyon in Rift Survey.</li><li><strong>Find the angle.</strong> You can spin and tilt 23 drawings. Signal Sphere turns about a fixed pole. The other 21 rotate flat on the page. The gallery keeps one drawing in motion at a time, with stills for the rest.</li><li><strong>Keep the result.</strong> Each piece has five presets and its own controls. Tune the drawing and download the animation, save the frame as a 2× or 4× PNG, or take the paths into an SVG editor. I use PNG when I need the glow and grain.</li></ul>
+  <ul class="items"><li><strong>Pick a subject.</strong> Start with a valley in Scenery, a cloud in Weather or a shaft of light in Deep Sea. I’m looking for a clear stretch of sky or water where I can set a headline.</li><li><strong>Turn the drawing.</strong> Turn Thunderhead until you can see through the rain. In Bias Cut, narrow the slits and turn the sheet edge on. Spin Siphonophore to see the separate bells that make up the colony.</li><li><strong>Check the axes.</strong> You can spin and tilt 29 drawings. Signal Sphere turns about a fixed pole. The other 21 rotate flat on the page. The gallery keeps one drawing in motion at a time, with stills for the rest.</li><li><strong>Leave room for words.</strong> “Try a layout” keeps the angle you chose. In Bias Cut, I set the title beside the gold folds on a wide screen and below them on a phone. Both views live in one HTML file.</li><li><strong>Follow the current.</strong> In Wake, draw the same stroke across Funnel and Grain Field. One trail bends into the opening. The other slips around the circle. You can download either drawing with its trail.</li><li><strong>Keep the result.</strong> Each piece has five presets and its own controls. Save the animation as HTML, print a 2× or 4× PNG, or take the paths into an SVG editor. I use PNG when I need the glow and grain.</li></ul>
   
-  <p class="cs-cta"><a class="btn" href="https://classiccottrell.github.io/linefield/">Explore the gallery <span aria-hidden="true">→</span></a></p>
-  
+  <p class="cs-cta"><a class="btn" href="https://classiccottrell.github.io/linefield/layout/?piece=grain-mask&amp;preset=neon&amp;format=wide#font=mixed&amp;headline=Cut+to%0Ashape&amp;spot=6&amp;scale=145&amp;position=20%2C-10&amp;spin=-9%2C0&amp;angle=341&amp;frames=1&amp;include=1&amp;squareFrame=spot%3D8%26scale%3D110%26position%3D-12%252C-14%26spin%3D9%252C-5%26angle%3D336&amp;phoneFrame=spot%3D8%26scale%3D140%26position%3D1%252C-15%26spin%3D13%252C-8%26angle%3D334">Edit Cut to shape <span aria-hidden="true">→</span></a></p>
+  <figure class="cs-fig"><div class="panel"><img src="/assets/img/work/linefield-layout.webp?v=c506dbd4d1" width="1360" height="654" alt="A fan of gold particles with the words Cut to shape at the lower left on a wide page and below the folds on a phone." loading="lazy" decoding="async"></div><figcaption class="note cap">Cut to shape, set in Bias Cut. At 640 × 800 a fold brushed the title 13 seconds in. I moved the drawing up 40 pixels in the phone layout.</figcaption></figure>
 </section>
 
 <section class="cs-sec cs-print">
   <h2 class="cs-h">What it actually took</h2>
   
-  <p>Twice I shipped a control that read its value, did the maths and changed nothing you could see. Both times it passed a human review. Then two exported drawings came out blank because a new module was missing from the files I bundled.</p><p>So the checks are scripts now instead of opinions. One drives all 824 controls across the collection and compares the pixels before and after each change. Another opens the exported drawings offline.</p><p>There’s one check I still do by eye. Five pieces once passed every review on their own and looked like the same drawing when I put them together. Now I lay the whole set out side by side.</p>
+  <p>Twice I shipped a control that read its value, did the maths and changed nothing you could see. Both times it passed a human review. Then two exported drawings came out blank because a new module was missing from the files I bundled.</p><p>I wrote two tests to catch those mistakes. One drives all 946 controls across the collection and compares pixels. The other saves a print the instant I change a setting. It caught four drawings that were still printing the previous frame.</p><p>There’s one check I still do by eye. Five pieces once passed every review on their own and looked like the same drawing when I put them together. Now I lay the whole set out side by side.</p>
   
   
   
   
 </section>
-<figure class="pq-fig"><blockquote class="pq"><p>So the checks are scripts now instead of opinions.</p></blockquote><figcaption class="note">From “What it actually took”</figcaption></figure>
+
 <section class="cs-sec">
   <h2 class="cs-h">Why the lines are white</h2>
   

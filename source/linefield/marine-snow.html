@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linefield — marine snow</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0d; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<main><canvas id="canvas" aria-label="Slow flakes of marine snow catch a slanted shaft of light beneath the rippling surface." width="1280" height="800"></canvas></main>
+
+
+
+<script>window.__LF_BAKED_VALUES__ = {"rotY":0,"rotX":0,"scale":1,"offsetX":0,"offsetY":0,"speed":1,"stroke":1,"opacity":1,"saturation":0,"colorMode":"gradient","colorA":"#62daff","colorB":"#5364ff","hue":194,"hueB":234,"invert":false,"glow":0,"angle":0,"motion":1,"phase":0,"density":1,"aperture":0.44,"slant":-0.69};
+// --- inlined: ../../shared/anim.js ---
+// Clamp long frames after a tab switch or GC stall.
+const ANIM_DT_CLAMP_SECONDS = 0.1;
+
+// The visibility pause is independent of the viewer's choice. A hidden
+// tab must not silently restart a paused editor when it regains focus.
+function createLoop({ onFrame, speed = 1 }) {
+  const preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let paused = preference?.matches ?? false;
+  let held = false;
+  let running = false;
+  let lastTime = 0;
+  let elapsed = 0;
+  let rafId = null;
+  let currentSpeed = speed;
+
+  function cancel() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    lastTime = 0;
+  }
+  function queue() {
+    if (rafId !== null || !running || globalThis.document?.hidden) return;
+    rafId = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    rafId = null;
+    if (!running || globalThis.document?.hidden) return;
+    if (paused) {
+      // A slider or resize can request a frame at the frozen time. No
+      // animation frame remains scheduled while the viewer is idle.
+      onFrame(0, elapsed, true);
+      return;
+    }
+    const rawDt = lastTime ? (now - lastTime) / 1000 : 0;
+    const dt = Math.min(Math.max(rawDt, 0), ANIM_DT_CLAMP_SECONDS) * currentSpeed;
+    lastTime = now;
+    elapsed += dt;
+    onFrame(dt, elapsed, false);
+    queue();
+  }
+  function refresh() {
+    if (paused) queue();
+  }
+  function play() {
+    if (!paused) return;
+    paused = false;
+    lastTime = 0;
+    queue();
+  }
+  function pause() {
+    paused = true;
+    cancel();
+    // An eager Pause (before the first callback) still needs a picture.
+    if (!elapsed) queue();
+  }
+  // A pause from a person or a parent page lasts until that owner plays.
+  // An OS preference change must never restart a held canvas.
+  function hold() { held = true; pause(); }
+  function resume() { held = false; play(); }
+  function syncPreference() {
+    if (held) return;
+    if (preference.matches) {
+      pause();
+      refresh();
+    } else play();
+  }
+  function visibility() {
+    if (document.hidden) cancel();
+    else queue();
+  }
+  function listen(method) {
+    globalThis.document?.[method]('visibilitychange', visibility);
+    globalThis[method]?.('linefield:play', resume);
+    globalThis[method]?.('linefield:pause', hold);
+    globalThis[method]?.('linefield:change', refresh);
+    globalThis[method]?.('resize', refresh);
+    preference?.[method]('change', syncPreference);
+  }
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      listen('addEventListener');
+      queue();
+    },
+    stop() {
+      running = false;
+      cancel();
+      listen('removeEventListener');
+    },
+    setSpeed(n) { currentSpeed = n; },
+    get isRunning() { return running; },
+  };
+}
+
+
+// --- inlined: ../../shared/framing.js ---
+// Offsets belong to the composition, independently of the panel and the
+// style preset. Store percentages of the viewport so a bake can be resized.
+// Use the renderer's backing dimensions here (they can differ from CSS px).
+function frameOffset(values, width, height) {
+  return {
+    dx: width * (values.offsetX || 0) / 100,
+    dy: height * (values.offsetY || 0) / 100,
+  };
+}
+
+
+
+// --- inlined: ../../shared/turn.js ---
+// The stored pose is relative to the artist's starting view. Work in units
+// of the drawing, before its final scale, in-plane rotation and placement.
+// X points right, Y down and positive Z comes towards the viewer.
+function turnView(values) {
+  const yaw = (values.rotY || 0) * Math.PI / 180;
+  const pitch = (values.rotX || 0) * Math.PI / 180;
+  const active = !!(yaw || pitch);
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+  function point(x, y, z, px = 0, py = 0) {
+    if (!active) return [x, y];
+    const u = x - px, v = y - py;
+    return [px + c * u + s * z, py + cp * v + sp * (c * z - s * u)];
+  }
+
+  // For perspective lenses, rotate before the perspective division.
+  function space(x, y, z) {
+    const d = c * z - s * x;
+    return [c * x + s * z, cp * y + sp * d, cp * d - sp * y];
+  }
+
+  return { active, c, s, cp, sp, yaw, pitch, point, space };
+}
+
+
+// --- inlined: ../../shared/color.js ---
+// shared/color.js
+
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  s = Math.min(1, Math.max(0, s));
+  l = Math.min(1, Math.max(0, l));
+
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+
+  const r = hue2rgb(p, q, h + 1 / 3);
+  const g = hue2rgb(p, q, h);
+  const b = hue2rgb(p, q, h - 1 / 3);
+
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+// The shared 0-1 ramp position -> {h, s} for a piece's two-stop palette.
+// Solid mode ignores `f` and always returns stop A; gradient mode lerps hue
+// between the two stops exactly as every piece's own per-element interpolation
+// did before this control existed (`hue + (hueB - hue) * f`). `s` is always
+// the piece's single shared saturation control — colour stops never carry
+// their own saturation. `hue`/`hueB` are the exact, hidden numeric palette
+// values (see shared/controls.js); `colorA`/`colorB` are their hex *view*
+// only and are never read here.
+function paletteHsl(values, f) {
+  const s = values.saturation;
+  if (values.colorMode === 'solid') return { h: values.hue, s };
+  return { h: values.hue + (values.hueB - values.hue) * f, s };
+}
+
+
+// --- inlined: ../../shared/linework.js ---
+// Canvas pen for pieces drawn in a 1,000-unit field. The same geometry is
+// replayed for the viewport, high-resolution prints and editable vectors.
+
+
+
+
+
+function createLinework({ pieceId, defaults, presets, extraControls, draw, period, span = 1100 }) {
+  const canvas = document.querySelector('#canvas');
+  const baked = window.__LF_BAKED_VALUES__;
+  let clock = 0;
+  const panel = baked ? null : createControlPanel({
+    pieceId, defaults, presets, extraControls, turnable: true,
+    onChange() {},
+  });
+  const v = baked || panel.values;
+
+  function render(target, resolution = 1, vectors = null) {
+    const ctx = target.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const zoom = Math.min(h / 1000, w / span) * (0.28 + 0.72 * v.scale);
+    const a = v.angle * Math.PI / 180;
+    const c = Math.cos(a) * zoom, s = Math.sin(a) * zoom;
+    const ink = (0.28 + 0.62 * v.stroke) * Math.max(0.68, Math.min(1.8, h / 800, w / span));
+    ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = v.invert ? '#f2f2f4' : '#0a0a0d';
+    ctx.fillRect(0, 0, w, h);
+    if (!v.opacity) return;
+    const { dx, dy } = frameOffset(v, w, h);
+    const originX = w / 2 + dx, originY = h / 2 + dy;
+    ctx.transform(c, s, -s, c, originX, originY);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    // Every stroke and point in a monochrome or solid drawing uses
+    // the same ink. Set it once instead of parsing the same CSS colour.
+    const gradient = v.saturation > 0 && v.colorMode === 'gradient';
+    const palette = Array.from({ length: gradient ? 32 : 1 }, (_, i) => {
+      const { h, s } = paletteHsl(v, i / 31);
+      return 'rgb(' + hslToRgb(h, s, v.invert ? 0.1 + s * 0.3 : 0.9 - s * 0.28).join(',') + ')';
+    });
+    const color = t => palette[Math.max(0, Math.min(31, Math.round(31 * t)))];
+    if (!gradient) ctx.strokeStyle = ctx.fillStyle = palette[0];
+    const project = ([x, y]) => [originX + c * x - s * y, originY + s * x + c * y];
+
+    // Work in the drawing's local coordinates. The inverse transform of
+    // the canvas gives generous limits even after a turn. During a pan,
+    // avoid sending whole runs of offscreen strokes to the canvas. SVG
+    // keeps all the paths so the crop remains editable.
+    const q = 1 / (zoom * zoom);
+    const mx = -(c * dx + s * dy) * q, my = (s * dx - c * dy) * q;
+    const rx = (Math.abs(c) * w + Math.abs(s) * h) * q / 2;
+    const ry = (Math.abs(s) * w + Math.abs(c) * h) * q / 2;
+    const left = mx - rx, right = mx + rx, top = my - ry, bottom = my + ry;
+    function outside(points, pad) {
+      const x = points[0][0], y = points[0][1];
+      return (x < left - pad && points.every(p => p[0] < left - pad))
+        || (x > right + pad && points.every(p => p[0] > right + pad))
+        || (y < top - pad && points.every(p => p[1] < top - pad))
+        || (y > bottom + pad && points.every(p => p[1] > bottom + pad));
+    }
+
+    function line(points, alpha, tone = 0, weight = 1) {
+      if (alpha < 0.006 || points.length < 2) return;
+      const opacity = Math.min(1, alpha * v.opacity);
+      const width = ink * weight;
+      if (!vectors && outside(points, (width / 2 + 1.75 * v.glow + 1) / zoom)) return;
+      if (gradient) ctx.strokeStyle = color(tone);
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      if (v.glow && alpha > 0.18) {
+        ctx.globalAlpha = opacity * 0.16 * v.glow;
+        ctx.lineWidth = (width + 3.5 * v.glow) / zoom;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = opacity;
+      ctx.lineWidth = width / zoom;
+      ctx.stroke();
+      if (vectors) {
+        vectors.paths.push(points.map(project));
+        vectors.strokes.push({ opacity, width });
+      }
+    }
+    function curve(n, sample, alpha, tone, weight) {
+      const path = [];
+      for (let i = 0; i <= n; i++) path.push(sample(i / n));
+      line(path, alpha, tone, weight);
+    }
+    function dot(x, y, radius, alpha, tone = 0) {
+      if (alpha < 0.006 || radius <= 0) return;
+      const r = radius * ink;
+      const pad = (r + 1) / zoom;
+      if (!vectors && (x < left - pad || x > right + pad || y < top - pad || y > bottom + pad)) return;
+      if (gradient) ctx.fillStyle = color(tone);
+      ctx.globalAlpha = Math.min(1, alpha * v.opacity);
+      ctx.beginPath();
+      ctx.arc(x, y, r / zoom, 0, 2 * Math.PI);
+      ctx.fill();
+      if (vectors) {
+        const [cx, cy] = project([x, y]);
+        vectors.circles.push({ cx, cy, r, opacity: ctx.globalAlpha });
+      }
+    }
+    draw({ v, line, dot, curve, view: turnView(v), time: 2 * Math.PI * (clock / period + v.phase * 0.37), aspect: w / h });
+  }
+
+  const loop = createLoop({
+    onFrame(dt) {
+      clock = (clock + dt * v.speed) % period;
+      render(canvas);
+    },
+  });
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    render(canvas);
+  }
+  addEventListener('resize', resize);
+  resize();
+  loop.start();
+  if (!baked) bindLinework({ canvas, render, pieceId, values: v });
+}
+
+
+
+// --- piece script ---
+
+  // Suspended flecks settle through a pool of refracted light. The
+  // world moves down, while the shaft of sunlight moves across it.
+  // Text-safe zone: lower right. Anchor: the break in the surface.
+  const { sin, cos, exp, abs, PI, floor, max, min } = Math;
+  const tau = PI * 2;
+  const fract = x => x - floor(x);
+  const seed = i => fract(58391.148 * sin(101.37 * i + 7.2));
+  const particles = Array.from({ length: 9200 }, (_, i) => {
+    const near = seed(i + 1352);
+    return {
+      x: (seed(i + 88) - 0.5) * (i % 4 ? 710 : 1230), z: (i % 3 ? 525 : 773) * (near - 0.5),
+      phase: seed(i + 963), laps: seed(i + 960) > 0.84 ? 2 : 1,
+      skew: tau * seed(i + 310), size: 0.68 + 0.99 * near + 1.89 * seed(i + 23) ** 8,
+      light: 0.52 + 0.75 * seed(i + 521) ** 2,
+    };
+  });
+
+  createLinework({
+    pieceId: 'marine-snow', period: 64, span: 803,
+    defaults: { hue: 194, hueB: 234, saturation: 0, colorMode: 'gradient', colorA: '#62daff', colorB: '#5364ff' },
+    extraControls: [
+      { name: 'aperture', label: 'Light width', type: 'range', min: 0, max: 1, step: 0.01, default: 0.44 },
+      { name: 'slant', label: 'Refraction', type: 'range', min: -1, max: 1, step: 0.01, default: -0.69 },
+    ],
+    presets: {
+      whisper: { aperture: 0.25, slant: 0.29, density: 0.53, scale: 0.87, speed: 0.6 },
+      ink: { slant: -0.12, aperture: 0.21, density: 1.22, stroke: 1.24, angle: 352 },
+      neon: { colorA: '#89fffc', colorB: '#5468ff', saturation: 0.91, aperture: 0.7, glow: 1.18 },
+      drift: { scale: 1.2, slant: 0.9, motion: 1.8, speed: 0.51, aperture: 0.52, phase: 1.67 },
+      dense: { density: 1.82, stroke: 0.93, scale: 1.24, aperture: 0.82, slant: -0.87 },
+    },
+    draw({ v, view, time, dot, line, curve }) {
+      const top = -302, height = 735, across = 481 * v.slant;
+      const tide = 42 * sin(time * 2) * v.motion;
+      const root = 44 - 0.4 * across + tide;
+      const opening = 36 + 142 * v.aperture;
+      const width = p => opening + p * (125 + 93 * v.aperture);
+      const shift = across + 66 * v.motion * sin(3 * time);
+      const axis = p => root + p * shift;
+      const surface = (x, z) => top + z * 0.29 + (11 * sin(x / 43 + z / 52 - time * 4)
+        + 3.2 * cos(x / 16 - z / 22 + 5 * time) + 1.8 * sin(x / 7 + z / 27 - 7 * time)) * (0.54 + 0.46 * v.motion);
+
+      // Broken horizontal glints seen from below the water.
+      for (let i = 0; i < 238 * v.density; i++) {
+        const z = (seed(721 + i) - 0.5) * 353;
+        const start = root * 0.64 + (seed(i + 2) + seed(i + 483) - 1) * 740;
+        const length = 22 + 250 * seed(i + 66) ** 2;
+        const mid = start - root, glint = exp(-((mid / 164) ** 2 + (z / 117) ** 2));
+        const wave = sin(mid / 47 - time * 4 + z / 70);
+        curve(19, t => {
+          const x = start + (t - 0.5) * length;
+          return view.point(x, surface(x, z), z);
+        }, (0.165 + 0.83 * glint) * (0.7 + 0.3 * wave), 0.18 * seed(i), 0.85);
+      }
+
+      // A sharp rim in broken arcs. The angle advances slowly around
+      // the patch of light while the surface waves pass through it.
+      for (let i = 0; i < 119 * v.density; i++) {
+        const u = seed(i + 674);
+        const radius = 18 + (99 + 0.75 * opening) * u;
+        const start = tau * seed(i + 838) + v.motion * sin(time);
+        const arc = 0.44 + 2.2 * seed(i + 43);
+        curve(28, t => {
+          const a = start + arc * t;
+          const ripple = 1 + 0.13 * sin(4 * a + 3 * u + 2 * time) + 0.08 * sin(7 * a - time * 4);
+          const x = root + 1.61 * radius * cos(a) * ripple;
+          const z = radius * sin(a) * ripple;
+          return view.point(x, surface(x, z) - 2.1 * cos(5 * a), z);
+        }, 0.14 + 0.84 * (1 - u) ** 2, 0.04 + 0.24 * u, 0.92);
+      }
+
+      // Each glint illuminates a narrow path. Fragmenting the lower
+      // ends in depth lets the illuminated water fall away to black.
+      for (let i = 0; i < 192 * v.density; i++) {
+        const a = (seed(i + 944) - 0.5) * 1.92;
+        const z = 133 * (seed(i + 551) - 0.5);
+        const off = surface(root + opening * a, z) - top;
+        const length = 0.24 + 0.76 * seed(i + 246);
+        const focus = 0.4 + 0.6 * cos(13 * a + 2 * time) ** 4;
+        const ray = p => view.point(axis(p) + width(p) * a, top + off * (1 - p) + height * p, z * (1 + p));
+        let from = ray(0);
+        for (let j = 1; j <= 6; j++) {
+          const p = length * j / 6, to = ray(p);
+          line([from, to], (0.07 + 0.31 * focus ** 2) * (1 - p) * (1 - 0.57 * abs(a)), p, 0.91);
+          from = to;
+        }
+      }
+
+      const n = floor(4600 * v.density);
+      for (let i = 0; i < n; i++) {
+        const flake = particles[i];
+        const p = fract(flake.phase + time * flake.laps / tau);
+        const a = flake.skew + 2 * time + p * 3;
+        const x = flake.x + (sin(a) * 23 + 47 * cos(time + p * 6)) * v.motion;
+        const z = flake.z + 33 * v.motion * cos(a);
+        const dx = (x - axis(p)) / width(p);
+        const falloff = dx * dx + (z / (148 + 185 * p)) ** 2;
+        const beam = exp(-falloff * 1.42) * (2.12 + 0.94 * cos(dx * 13 + 2 * time) ** 2);
+        const light = flake.light * (0.098 + beam) * (1 - p ** 2) * min(1, 19 * p);
+        const [u, w] = view.point(x, top + p * height, z);
+        dot(u, w, flake.size, light, p);
+        if (flake.size > 1.97 && light > 0.08) {
+          // A near floc turns gently, shedding a few smaller grains.
+          const c = cos(a), s = sin(a);
+          dot(u + 2.8 * c, w + 3.2 * s, 0.85, 0.75 * light, p);
+          dot(u - 3.7 * s, w + 4.4 * c, 0.72, 0.59 * light, p);
+        }
+      }
+    },
+  });
+</script></body></html>

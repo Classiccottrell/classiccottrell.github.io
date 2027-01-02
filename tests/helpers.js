@@ -26,3 +26,19 @@ export async function axeViolations(page) {
     return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
   });
 }
+
+export async function swipe(target, dx, dy, cancel = false) {
+  const page = target.page();
+  const rect = await target.boundingBox();
+  const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 6; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 6, y: y + dy * i / 6 }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
